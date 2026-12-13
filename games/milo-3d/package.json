@@ -1,0 +1,21 @@
+{
+  "name": "milo-on-guard-3d",
+  "version": "1.0.0",
+  "description": "A cozy 3D holiday chase starring Milo, designed by Emma.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node build.js",
+    "playtest": "node tests/browser.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0"
+  },
+  "private": true
+}

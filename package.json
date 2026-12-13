@@ -3,12 +3,13 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
-    "dev": "npm run build:game && npm run build:milo && astro dev",
-    "build": "npm run build:game && npm run build:milo && astro build",
+    "dev": "npm run build:game && npm run build:milo && npm run build:milo-3d && astro dev",
+    "build": "npm run build:game && npm run build:milo && npm run build:milo-3d && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "build:game": "node scripts/build-game.mjs coin-pusher-astra",
     "build:milo": "node scripts/build-game.mjs milo",
+    "build:milo-3d": "node scripts/build-game.mjs milo-3d",
     "deploy:check": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy"
   },

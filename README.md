@@ -30,7 +30,16 @@ npm test --prefix games/milo
 npm run playtest --prefix games/milo
 ```
 
-The playthrough uses Chromium. Set `CHROMIUM_PATH` if Chrome or Chromium is installed in a custom location.
+[Milo on Guard 3D](games/milo-3d/README.md) uses the same standalone build
+process for `/games/milo-3d/`. Its browser playthrough requires WebGL 2.
+
+```sh
+npm run build:milo-3d
+npm test --prefix games/milo-3d
+npm run playtest --prefix games/milo-3d
+```
+
+Both playthroughs use Chromium. Set `CHROMIUM_PATH` if Chrome or Chromium is installed in a custom location.
 
 ## Deployment
 

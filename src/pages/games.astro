@@ -6,6 +6,12 @@ import '../styles/global.css';
 const base = import.meta.env.BASE_URL;
 const games = [
   {
+    title: 'Milo on Guard 3D',
+    path: 'games/milo-3d/',
+    cover: 'images/games/milo-3d.jpg',
+    description: 'Follow Milo through the house in 3D. Pounce over the couch and catch the thief before it reaches the door.',
+  },
+  {
     title: 'Milo on Guard!',
     path: 'games/milo/',
     cover: 'images/games/milo.png',
@@ -22,7 +28,7 @@ const games = [
 ---
 <Layout
   title={`Games — ${SITE_TITLE}`}
-  description="Play Milo on Guard! and Deep Sea Gold Rush in your browser."
+  description="Play Milo on Guard 3D, the original Milo on Guard! and Deep Sea Gold Rush in your browser."
   canonical={absoluteUrl('games')}
   image={`${SITE_URL}/images/games/milo.png`}
   documentClass="doc-scroll"
@@ -134,6 +140,9 @@ const games = [
   .game:is(:hover, :focus-visible) .cover { outline: 3px solid var(--color-tn-green); }
   .game:is(:hover, :focus-visible) h2 { color: var(--color-tn-green); }
   p { max-width: 50ch; font-size: clamp(.875rem, 1.35vw, 1rem); line-height: 1.7; }
+  @media (min-width: 1060px) {
+    ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
   @media (max-width: 760px) {
     ul { grid-template-columns: minmax(0, 1fr); }
     .caption { margin: .9rem 0 .4rem; }
