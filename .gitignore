@@ -12,3 +12,7 @@ dist/
 public/coin-pusher-astra/
 games/coin-pusher-astra/artifacts/
 games/coin-pusher-astra/test-results/
+
+# Rebuilt from games/milo by npm run build:milo
+games/milo/index.html
+public/games/milo/index.html

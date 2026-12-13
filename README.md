@@ -9,13 +9,30 @@ npm run build
 npm run preview
 ```
 
-The game at `/coin-pusher-astra/` lives in `games/coin-pusher-astra/`, with its own
-dependency lockfile and physics/browser checks. The site build installs those locked
-dependencies and builds it into `public/coin-pusher-astra/` before Astro copies the
-static files to `dist`. The generated game directory is ignored by Git.
+## Games
 
-Use `npm run build:game` to rebuild only the game. For interactive game development,
-run `npm run dev --prefix games/coin-pusher-astra` after the first site build.
+The [games index](https://ryanhughes.me/games/) is built from `src/pages/games.astro`.
+
+`npm run dev` and `npm run build` install each game's locked dependencies and
+build the games into `public` before Astro runs. The generated files are ignored by Git.
+
+The coin pusher at `/coin-pusher-astra/` lives in `games/coin-pusher-astra/`.
+Use `npm run build:game` to rebuild it or `npm run dev --prefix games/coin-pusher-astra`
+for interactive development after the first site build.
+
+[Milo on Guard!](games/milo/README.md) lives in `games/milo/`. Its build creates
+the standalone `games/milo/index.html` and copies it to `public/games/milo/index.html`
+for the site at `/games/milo/`. From the site root, rebuild and test it with
+
+```sh
+npm run build:milo
+npm test --prefix games/milo
+npm run playtest --prefix games/milo
+```
+
+The playthrough uses Chromium. Set `CHROMIUM_PATH` if Chrome or Chromium is installed in a custom location.
+
+## Deployment
 
 ```sh
 npm run deploy:check

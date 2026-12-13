@@ -1,0 +1,149 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { absoluteUrl, SITE_TITLE, SITE_URL } from '../lib/site';
+import '../styles/global.css';
+
+const base = import.meta.env.BASE_URL;
+const games = [
+  {
+    title: 'Milo on Guard!',
+    path: 'games/milo/',
+    cover: 'images/games/milo.png',
+    description: 'String yarn across the doorways and chase down the raccoons before they steal the presents.',
+  },
+  {
+    title: 'Deep Sea Gold Rush',
+    path: 'coin-pusher-astra/',
+    cover: 'images/blog/coin-pusher-astra/game.webp',
+    description: 'Time your coin drops, land one in the treasure cup, and wait for the shark to shake it loose.',
+    zoom: true,
+  },
+];
+---
+<Layout
+  title={`Games — ${SITE_TITLE}`}
+  description="Play Milo on Guard! and Deep Sea Gold Rush in your browser."
+  canonical={absoluteUrl('games')}
+  image={`${SITE_URL}/images/games/milo.png`}
+  documentClass="doc-scroll"
+>
+  <main>
+    <a class="home" href={base}>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <path d="M7 2 1 8l6 6M1 8h14" fill="none" stroke="currentColor" stroke-width="2" />
+      </svg>
+      ryanhughes.me
+    </a>
+
+    <header>
+      <h1>Games</h1>
+      <div class="chase" aria-hidden="true">
+        <span class="runner"><img width="288" height="60" src={`${base}images/games/milo-run.png`} alt="" /></span>
+        {[0, 1, 2].map(() => (
+          <svg viewBox="0 0 9 11" width="18" height="22">
+            <path fill="#d77b32" d="M2 0h5v1h1v1h1v7H8v1H7v1H2v-1H1V9H0V2h1V1h1z" />
+            <path fill="#ffcd47" d="M2 0h4v1h1v1h1v6H7v1H6v1H2V9H1V8H0V2h1V1h1z" />
+            <path fill="#fff2a2" d="M2 1h3v1H2v3H1V2h1z" />
+            <path fill="#d77b32" d="M4 3h1v4H4z" />
+          </svg>
+        ))}
+      </div>
+    </header>
+
+    <ul>
+      {games.map(game => (
+        <li>
+          <a class="game" href={`${base}${game.path}`} aria-label={`Play ${game.title}`}>
+            <div class="cover">
+              <img src={`${base}${game.cover}`} alt="" class:list={{ zoom: game.zoom }} />
+            </div>
+            <div class="caption">
+              <h2>{game.title}</h2>
+              <span class="play">
+                <svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true">
+                  <path fill="currentColor" d="M0 0h2v1h2v1h1v1h2v1h1v1h2v2H8v1H7v1H5v1H4v1H2v1H0z" />
+                </svg>
+                Play
+              </span>
+            </div>
+          </a>
+          <p>{game.description}</p>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Layout>
+
+<style>
+  main {
+    width: min(68rem, 90%);
+    margin: auto;
+    padding: clamp(1.5rem, 5vw, 4rem) 0 4rem;
+  }
+  a { text-decoration: none; }
+  a:focus-visible { outline: 3px solid var(--color-tn-cyan); outline-offset: 6px; }
+  .home, .play, header, .caption, .chase {
+    display: flex;
+    align-items: center;
+  }
+  .home {
+    width: fit-content;
+    gap: .7rem;
+    font-size: .9rem;
+  }
+  .home:hover { color: var(--color-tn-cyan); }
+  header {
+    justify-content: space-between;
+    align-items: end;
+    margin: clamp(2rem, 5vw, 4rem) 0 clamp(1.25rem, 3vw, 2rem);
+    border-bottom: 2px dashed var(--color-tn-selection);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    padding-bottom: .22em;
+    letter-spacing: -.04em;
+    color: #e3eaff;
+  }
+  .chase { gap: 1.15rem; }
+  .runner { display: block; width: 72px; overflow: hidden; }
+  .runner img {
+    max-width: none;
+    image-rendering: pixelated;
+    animation: run .48s steps(4) infinite;
+  }
+  .chase svg { animation: bob 1.5s ease-in-out infinite alternate; }
+  .chase svg:nth-of-type(2) { animation-delay: -.35s; }
+  .chase svg:nth-of-type(3) { animation-delay: -.7s; }
+  @keyframes run { to { transform: translateX(-100%); } }
+  @keyframes bob { to { transform: translateY(-6px); } }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 2rem;
+    list-style: none;
+  }
+  .game { display: block; }
+  .cover { aspect-ratio: 16 / 9; overflow: hidden; background: var(--color-tn-bg-dark); }
+  .cover img { width: 100%; height: 100%; object-fit: cover; }
+  .cover .zoom { object-position: 23% center; transform: scale(1.27); transform-origin: 28% 66%; }
+  .caption { justify-content: space-between; gap: .5rem; margin: 1.25rem 0 .65rem; }
+  h2 { font-size: clamp(1rem, 2vw, 1.45rem); line-height: 1.35; color: #e3eaff; font-weight: 700; }
+  .play { color: var(--color-tn-green); gap: .55rem; font-weight: 700; }
+  .game:is(:hover, :focus-visible) .cover { outline: 3px solid var(--color-tn-green); }
+  .game:is(:hover, :focus-visible) h2 { color: var(--color-tn-green); }
+  p { max-width: 50ch; font-size: clamp(.875rem, 1.35vw, 1rem); line-height: 1.7; }
+  @media (max-width: 760px) {
+    ul { grid-template-columns: minmax(0, 1fr); }
+    .caption { margin: .9rem 0 .4rem; }
+    .chase { gap: .65rem; }
+    .play { font-size: .875rem; }
+    .runner { width: 54px; }
+    .runner img { width: 216px; }
+    .chase svg { width: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .runner img, .chase svg { animation: none; }
+  }
+</style>
