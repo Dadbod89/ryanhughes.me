@@ -12,7 +12,7 @@ const STATIC_PATHS = [
   'resume',
   'podcast', 'podcast/readme',
   'blog',
-  'games', 'games/milo', 'games/milo-3d', 'coin-pusher-astra',
+  'games', 'games/lights-out', 'games/milo', 'games/milo-3d', 'coin-pusher-astra',
 ];
 
 interface Entry {

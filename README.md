@@ -13,8 +13,11 @@ npm run preview
 
 The [games index](https://ryanhughes.me/games/) is built from `src/pages/games.astro`.
 
-`npm run dev` and `npm run build` install each game's locked dependencies and
-build the games into `public` before Astro runs. The generated files are ignored by Git.
+`npm run dev` and `npm run build` run `npm run build:games` to install any locked dependencies
+and build the games into `public` before Astro runs. The generated files are ignored by Git.
+
+[Lights Out](games/lights-out/README.md) at `/games/lights-out/` uses Node alone.
+Run `npm run build:lights-out` to rebuild its standalone HTML and copy it into the site.
 
 The coin pusher at `/coin-pusher-astra/` lives in `games/coin-pusher-astra/`.
 Use `npm run build:game` to rebuild it or `npm run dev --prefix games/coin-pusher-astra`

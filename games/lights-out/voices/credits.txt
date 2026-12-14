@@ -1,0 +1,22 @@
+LIGHTS OUT  /  Dialogue credits
+
+All character dialogue was synthesized locally with hexgrad Kokoro-82M v1.0
+(Apache 2.0) and the kokoro-onnx runtime by thewh1teagle. The game contains
+rendered audio only. No speech model or network connection is needed to play.
+
+https://huggingface.co/hexgrad/Kokoro-82M
+https://github.com/thewh1teagle/kokoro-onnx
+
+Voice styles
+Kit      af_heart, af_nicole, af_sarah
+Dioda    af_bella, af_sky
+Dial     bm_george
+Moth     af_nicole, af_heart
+Chorus   am_puck, am_fenrir
+
+Radio interference, resonances, vocal harmonies, pitch effects and ambience
+were designed for this game with NumPy, SciPy, Rubber Band and FFmpeg.
+
+The Kokoro model card credits the following training data contributors.
+Koniwa tnc (CC BY 3.0)  https://github.com/koniwa/koniwa
+SIWIS (CC BY 4.0)       https://datashare.ed.ac.uk/handle/10283/2353

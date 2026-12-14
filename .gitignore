@@ -20,3 +20,7 @@ public/games/milo/index.html
 # Rebuilt from games/milo-3d by npm run build:milo-3d
 games/milo-3d/index.html
 public/games/milo-3d/index.html
+
+# Rebuilt from games/lights-out by npm run build:lights-out
+games/lights-out/index.html
+public/games/lights-out/index.html
