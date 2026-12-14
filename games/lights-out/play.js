@@ -2,7 +2,7 @@
 let play=null,frame=0,lastFrame=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const held=new Set(), fingers=new Map();
-const moveKeys={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump',KeyS:'drop',ArrowDown:'drop',KeyQ:'twist',ShiftLeft:'twist',ShiftRight:'twist',KeyE:'use'};
+const moveKeys={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump',KeyS:'drop',ArrowDown:'drop',KeyQ:'twist',ShiftLeft:'twist',ShiftRight:'twist',KeyE:'use',KeyF:'punch',KeyR:'secondary'};
 const pad=(act,i,txt,key)=>`<button class="padKey" id="pad-${act}" data-pad="${act}" aria-label="${txt}" title="${txt} (${key})">${icon(i)}<span>${txt}</span><kbd>${key}</kbd></button>`;
 function clearKeys(){
   held.clear(); fingers.clear();
@@ -64,7 +64,7 @@ function start(endless=false,carry=null){
     <div class="controlsBar">
       <div class="pad movePad">${pad('left','back','Left','A')}${pad('right','next','Right','D')}${pad('drop','drop','Drop','S')}</div>
       <div id="instruction" role="status"></div>
-      <div class="pad actionPad">${pad('use','socket','Use','E')}${pad('twist','twist','Twist','Q')}${pad('jump','jump','Jump','Space')}</div>
+      <div class="pad actionPad">${pad('use','socket','Use','E')}${pad('twist','flash','Ability','Q')}${pad('punch','flash','Punch','F')}${pad('secondary','dark','Special','R')}${pad('jump','jump','Jump','Space')}</div>
     </div>`;
   mountStation(g);measure();updateScore();updateLife();paintFrame(g);
   if(!cp)checkpoint();
@@ -130,7 +130,7 @@ function jump(){
   const g=play;
   if(g.jumpBuffer<=0)return;
   const extra=!g.support&&g.coyote<=0;
-  if(extra&&(!g.twist||!g.extraJump))return;
+  if(extra&&!g.extraJump)return;
   if(extra){g.extraJump=false;burst(g.x,g.y-6,'#ff879e',9)}
   g.jumpBuffer=0;
   // Shorten high jumps under the conduit so the player stays in view.
@@ -143,7 +143,7 @@ function press(act){
   if(g.halt>0)return;
   if(act==='jump'){g.jumpBuffer=.16;jump()}
   if(act==='drop'&&g.support!==g.deck&&g.support&&!g.support.solid){g.support=null;g.coyote=0;g.y+=12;g.vy=180;g.extraJump=false}
-  if(act==='twist')switchForm();
+  if(act==='twist')emmaPrimary(g); if(act==='punch')emmaPunch(g); if(act==='secondary')emmaSecondary(g);
   if(act==='use')useStation();
   if(act!=='drop'&&act!=='use')g.running=true;
 }
@@ -173,7 +173,7 @@ function useStation(){
 }
 function stepPlayer(g,dt){
   const dir=Number(held.has('right'))-Number(held.has('left'));
-  const max=(g.twist?342:276)*g.speed;
+  const max=(g.finale?342:276)*g.speed*(g.boostUntil>g.age?1.12:1);
   if(dir){g.facing=dir;g.firstStep=true;g.running=true}
   g.vx+=clamp(dir*max-g.vx,-dt*2450,dt*2450);
   const oldX=g.x;
@@ -247,24 +247,32 @@ function makeShot(e){
 function threats(g,dt){
   const tick=dt*g.tempo;
   for(const e of g.enemies){
-    if(e.gone||Math.abs(g.x-e.x0)>940)continue;
+    if(e.gone||(e.boss&&!g.bossActive)||Math.abs(g.x-e.x0)>940)continue;
+    if(e.stunUntil>g.age||g.blackoutUntil>g.age){continue;}
+    const tick=dt*g.tempo*(e.slowUntil>g.age?.5:1);
     const dx=g.x-e.x;
     const nearby=Math.abs(dx)<340;
     e.t+=tick;
     if(nearby)broadcast(e.id);
     if(e.id===1){
       const slow=g.route[1]===0;
+      const boss=!!e.boss;
+      const tellTime=boss?(slow?1.15:.95):(slow?.89:.65);
+      const rushSpeed=boss?(slow?190:285):(slow?246:409);
+      const rushTime=boss?.82:1.05;
+      const travelLimit=boss?e.r+110:e.r+195;
+      const backSpeed=boss?96:118;
       if(e.state==='idle'){
-        e.x=e.x0-Math.sin(e.t*1.7)*e.r*.46;
+        e.x=e.x0-Math.sin(e.t*1.55)*e.r*(boss?.34:.46);
         e.dir=dx<0?-1:1;
         if(nearby&&Math.abs(g.y-e.y)<105){e.state='tell';e.t=0;SFX.play('alarm')}
-      }else if(e.state==='tell'&&e.t>(slow?.89:.65)){
+      }else if(e.state==='tell'&&e.t>tellTime){
         e.state='rush';e.t=0;SFX.play('knock',e.dir>0?1:0);
       }else if(e.state==='rush'){
-        e.x+=(slow?246:409)*e.dir*tick;
-        if(e.t>1.05||Math.abs(e.x-e.x0)>e.r+195){e.state='back';e.t=0}
+        e.x+=rushSpeed*e.dir*tick;
+        if(e.t>rushTime||Math.abs(e.x-e.x0)>travelLimit){e.state='back';e.t=0}
       }else if(e.state==='back'){
-        e.dir=e.x>e.x0?-1:1;e.x+=tick*118*e.dir;
+        e.dir=e.x>e.x0?-1:1;e.x+=tick*backSpeed*e.dir;
         if(Math.abs(e.x-e.x0)<4){e.state='idle';e.t=0}
       }
     }else if(e.id===2){
@@ -287,7 +295,9 @@ function threats(g,dt){
         e.state='tell';e.t=0;SFX.play('tape');
       }else if(e.state==='tell'&&e.t>.72){makeShot(e);e.state='idle';e.t=0}
     }
-    if(Math.abs(e.x-g.x)<(g.twist?77:52)&&Math.abs((e.y-45)-(g.y-45))<(g.twist?102:79)){
+    const hitX=e.boss?(g.twist?69:42):(g.twist?77:52);
+    const hitY=e.boss?(g.twist?92:68):(g.twist?102:79);
+    if(Math.abs(e.x-g.x)<hitX&&Math.abs((e.y-45)-(g.y-45))<hitY){
       if(g.twist){
         e.gone=true;e.el.hidden=true;g.score+=35;g.energy=Math.max(0,g.energy-10);
         burst(e.x,e.y-47,people[e.id].color,25);SFX.play('repel');updateScore();
@@ -297,7 +307,7 @@ function threats(g,dt){
   }
   for(let i=g.shots.length-1;i>=0;i--){
     const s=g.shots[i];s.x+=268*tick*s.dir;s.life-=tick;
-    if(Math.abs(g.x-s.x)<33&&g.y>ground-45){
+    if(Math.abs(g.x-s.x)<33&&g.y>ground-45&&!(g.blackoutUntil>g.age)){
       if(!g.twist)hurt(3);else burst(s.x,s.y,'#fbb3dd',9);
       s.life=0;
     }
@@ -331,7 +341,7 @@ function hurt(id){
     $('surprise').innerHTML=`<div class="attackFace">${character(id,true)}</div>`;SFX.play('ambush',id);
   }else{SFX.play('wrong');if(!save.soft)flash('bruise')}
   g.vy=-410;g.support=null;g.coyote=0;g.vx=-g.facing*170;
-  helpLine(id?people[id].reply:'Jump live coils or twist through them',2.15);
+  helpLine(id?people[id].reply:'Double-jump over live coils',2.15);
 }
 function haunt(g){
   if(g.finale||save.soft||g.x<g.scareAt||g.halt)return;
@@ -351,7 +361,7 @@ function guide(g){
   use.classList.toggle('focus',!!focus);
   let msg;
   if(r)msg='Use · Repair relay '+(r.index+1);
-  else if(web&&!g.twist)msg=g.energy>=20?'Twist to break the web':'Charging · Twist at 20%';
+  else if(web&&!g.twist)msg=g.energy>=20?'Punch (F) to break the web':'Punch (F) to break the web';
   else if(g.finale)msg=!g.running?'Move to start the escape':g.platforms.some(p=>p.x>g.x&&p.x-g.x<210)?'Jump the barricade!':'Run right to Kit’s door';
   else if(g.tipEnd>g.age)msg=g.tip;
   else if(door&&g.unlocked)msg='Use · Open the exit';
@@ -384,8 +394,8 @@ function paintFrame(g){
     g.lastForm=g.twist;g.battery=energy;
     $('battery').firstElementChild.style.transform='scaleX('+energy/100+')';
     $('battery').title=energy+'%';
-    $('pad-twist').classList.toggle('low',!g.twist&&energy<20);
-    $('pad-twist').querySelector('span').textContent=g.twist?'Revert':'Twist';
+    $('pad-twist').classList.toggle('low',g.primaryUntil>g.age);
+    $('pad-twist').querySelector('span').textContent=g.hero==='Shelly'?'Fossils':'Zap';
     screenEl.classList.toggle('twisting',g.twist);
   }
   if(g.finale){
@@ -436,7 +446,7 @@ function tick(time){
   }
   while(dt>0&&!g.done&&!g.halt){
     const t=Math.min(1/120,dt);dt-=t;
-    stepPlayer(g,t);
+    stepPlayer(g,t); if(!g.done){emmaPunchStep(g);emmaProjectiles(g,t);}
     if(g.running&&!g.done&&!g.halt)threats(g,t);
   }
   if(!g.done){haunt(g);paintFrame(g)}
@@ -462,12 +472,12 @@ function finish(){
 function upgrade(){
   const g=play;
   setMode('choice','story');maskBack(g.night);
-  const perks=[['Spare parts','Restore two hearts.'],['Insulated wire','Use 15% less power while Twisted.'],['Fast charger','Recharge 25% faster.']];
+  const perks=[['Spare parts','Restore two hearts.'],['Insulated wire','Reduce primary ability cooldown by 15%.'],['Fast charger','Recharge your special ability faster.']];
   if(g.hp===g.maxHp)perks[0]=g.maxHp<6?['Stitch your heart','Add one full heart.']:['Overtime','Add 200 points.'];
   screenEl.innerHTML=headButton('Floor '+g.floor+' complete')+`<div class="spread"><section class="chapter">
     <h2>Pick a repair</h2><p>Floor ${g.floor+1} is waking up. Carry one upgrade into the next room.</p>
     <div class="answers">${perks.map(([name,text],i)=>`<button class="answer" data-do="upgrade" data-i="${i}">${icon('next')}<span>${name}<small>${text}</small></span></button>`).join('')}</div></section>
-    <aside class="castIntro"><div class="figure">${twisted()}</div><div class="caption">${g.score} points</div></aside></div>`;
+    <aside class="castIntro"><div class="figure">${dioda()}</div><div class="caption">${g.score} points</div></aside></div>`;
 }
 function nextFloor(i){
   const g=play;
@@ -489,7 +499,7 @@ function lose(id){
   }else SFX.play('wrong');
   setTimeout(()=>{
     setMode('lost','story');maskBack(g.night);
-    const cause=g.finale?'Twist at the first web, then jump over each striped barricade. Follow the trail of sparks to Kit’s door.':id===0?'Live coils drained your last heart. Jump them or walk through them in Twisted form.':people[id].name+' caught up to you. '+people[id].reply+' Twist to banish an echo on contact.';
+    const cause=g.finale?'Punch the first web, then jump over each striped barricade. Follow the trail of sparks to Kit’s door.':id===0?'Live coils drained your last heart. Jump them and use your double jump.':people[id].name+' caught up to you. '+people[id].reply+' Use your powers and punch to fight back.';
     const outcome=g.endless?g.score+' points · Floor '+g.floor+' · Best '+save.best:g.finale?'Retry from the battery door':g.savePoint>=0?'Checkpoint · Relay '+(g.savePoint+1):rooms[g.night];
     screenEl.innerHTML=`<section class="endingBox">
       <div class="kicker">${icon(g.endless?'infinity':'flash')} ${g.endless?(g.score>g.record?'New best':'Endless'):'Night '+(g.night+1)}</div>
@@ -549,3 +559,4 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>{if(moveKeys[e.code])updateHeld(moveKeys[e.code],false)});
 window.addEventListener('blur',pause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+

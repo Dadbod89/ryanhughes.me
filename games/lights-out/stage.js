@@ -154,7 +154,7 @@ function mountStation(g){
     ${g.coils.map(h=>at(h,'coil',coilArt(h.w))).join('')}
     ${stuffHTML}${enemyHTML}
     <div id="playerShade"></div>
-    <div id="player"><div id="keeper">${dioda()}</div><div id="spider">${twisted()}</div></div>`;
+    <div id="player"><div id="keeper">${dioda()}</div><div id="spider">${dioda()}</div></div>`;
   $('distance').style.width=(g.width+2800)+'px';
   $('distance').innerHTML=Array.from({length:Math.ceil(g.width/bayWidth)+3},(_,i)=>`<div class="paintedBay" style="left:${(i-1)*bayWidth}px">${roomImg(g.night)}</div>`).join('');
   for(const [key,cls] of Object.entries({platforms:'ledge',relays:'cabinet',webs:'mesh',coils:'coil',stuff:'loot',enemies:'enemy'})){

@@ -32,6 +32,13 @@
 .relay-tiles,.relay-lamps,.relay-dials{display:grid;grid-template-columns:repeat(var(--size),minmax(0,1fr));grid-template-rows:repeat(var(--size),minmax(0,1fr));background:#100d1b;border-radius:4px}
 .relay-tiles{inset:14.5%}
 .relay-lamps{inset:9%}
+.sequence-board{gap:7%;background:none}
+.sequence-board [data-cell]{position:relative;color:#e5dcff}
+.sequence-board [data-cell].relay-live{color:#8fffd0}
+.sequence-board [data-cell].relay-live .sequence-face{fill:#244d43}
+.sequence-board [data-cell].relay-live .sequence-check{opacity:1}
+.sequence-board [data-cell].relay-live .sequence-led{fill:#8fffd0}
+.sequence-board .relay-target:after{border-radius:12%;inset:2%}
 .relay-dials{--size:2;inset:8.5%;background:none;gap:11%}
 .relay-dials [data-cell="2"]{grid-area:2/2}
 .relay-machine .relay-link{width:19%;height:19%;position:absolute;color:var(--paper);left:40.5%;top:13%;pointer-events:none}

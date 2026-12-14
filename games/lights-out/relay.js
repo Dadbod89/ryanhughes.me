@@ -43,8 +43,8 @@ function openRelay(host, type, seed, level, onComplete, onCancel) {
     <path d="M17 25H380L381 373L20 376Z" stroke="#2c2840" stroke-width="5"/>
     <path d="M75 10L61 21M85 10L75 19M335 378L324 386M339 380L335 384" stroke="#71678a" stroke-width="2"/>
     ${rib(18,17)}${rib(380,18)}${rib(19,380)}${rib(380,377)}`,'0 0 400 400','relay-frame');
-  const n = type===0 && level>=3 ? 4 : 3;
-  const board = type===0 ? wires() : type===1 ? lights() : dials();
+  const n = type===1 ? 2 : type===0 && level>=3 ? 4 : 3;
+  const board = type===0 ? wires() : type===1 ? powerSequence() : dials();
   const dialog = document.createElement('section');
   dialog.setAttribute('role','dialog');
   dialog.setAttribute('aria-modal','true');
@@ -66,7 +66,7 @@ function openRelay(host, type, seed, level, onComplete, onCancel) {
   const find = action => dialog.querySelector('[data-relay="'+action+'"]');
   const note = dialog.querySelector('.relay-note');
   const history = [];
-  let done = false, closed = false, timer, hint = false, guide = type===1, cursor = 0;
+  let done = false, closed = false, timer, hint = false, guide = false, cursor = 0;
   function redraw() {
     const solved = board.draw(cells);
     const target = guide && !solved ? board.next() : -1;
@@ -282,47 +282,40 @@ function openRelay(host, type, seed, level, onComplete, onCancel) {
     }
   }
 
-  // The toggles commute and each is its own inverse. Tracking their parity
-  // supplies a valid route back to all-on, including after arbitrary moves.
-  function lights() {
-    const ids=range(9), on=ids.map(()=>true), parity=ids.map(()=>false);
-    const near=ids.map(i=>ids.filter(j=>Math.abs(i%3-j%3)+Math.abs(Math.floor(i/3)-Math.floor(j/3))<=1));
-    function press(i){
-      parity[i]=!parity[i];
-      for (const j of near[i]) on[j]=!on[j];
+  // Four numbered switches. Wrong presses never erase progress or cost health.
+  function powerSequence() {
+    const ids=range(4), order=mix([1,2,3,4]);
+    // Avoid a trivially sorted board while retaining deterministic seeded puzzles.
+    if(order.every((v,i)=>v===i+1)) [order[0],order[1]]=[order[1],order[0]];
+    let progress=0, mistake=false;
+    const snapshots=[];
+    function press(i,d){
+      if(d<0){progress=snapshots.pop()??0;mistake=false;return;}
+      snapshots.push(progress);
+      mistake=order[i]!==progress+1 && order[i]>progress;
+      if(order[i]===progress+1)progress++;
     }
-    // Separate the two groups so each correct press only lights dark bulbs.
-    if (level===0) press(roll(ids.length));
-    else {
-      const first=mix(ids).find(i=>i!==4);
-      const separate=ids.filter(i=>near[i].every(j=>!near[first].includes(j)));
-      press(first);
-      press(separate[roll(separate.length)]);
-    }
-    const tile=i=>cell(i,sprite(`<path class="relay-plate" d="M4 4L93 3L97 93L3 96Z"/>
-      <circle cx="50" cy="51" r="38" fill="#171528" stroke="#0d0b16" stroke-width="4"/>
-      <circle class="relay-glass" cx="50" cy="49" r="34" fill="#312b45" stroke="#665f80" stroke-width="3"/>
-      <g transform="translate(15 16)scale(.7)">${bulb}</g>
-      <path d="M15 10L9 16M91 83L85 89" stroke="#928aaa" stroke-width="3"/>
-      <path class="relay-rays" stroke="currentColor" stroke-width="4" d="M50 7V12M16 22L21 26M79 26L84 21M11 48L15 48M85 48H90"/>`));
+    const next=()=>order.indexOf(progress+1);
+    const tile=i=>cell(i,sprite(`<rect class="relay-plate" x="3" y="3" width="94" height="94" rx="10"/>
+      <rect x="13" y="12" width="74" height="76" rx="12" fill="#141222" stroke="#83799b" stroke-width="2"/>
+      <rect class="sequence-face" x="19" y="18" width="62" height="60" rx="9" fill="#433b59" stroke="currentColor" stroke-width="2.5"/>
+      <text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif" font-weight="800" font-size="39" fill="currentColor">${order[i]}</text>
+      <path class="sequence-check" d="M40 82l7 7 14-15" stroke="#8fffd0" stroke-width="5" opacity="0"/>
+      <circle class="sequence-led" cx="50" cy="8" r="3.5" fill="#706783"/>`));
     return {
-      linked:near,
-      title:'Light bank',rule:'Light all nine bulbs. Each press flips the bulb and its neighbors in a + shape.',
-      guidance:()=>{
-        const count=parity.filter(Boolean).length;
-        return 'Press the circled bulb · '+count+(count===1?' move left':' moves left');
-      },
-      solve:()=>ids.filter(i=>parity[i]).forEach(press),
-      status:()=>on.filter(Boolean).length+' of 9 glowing',
-      markup:`<div class="relay-lamps">${ids.map(tile).join('')}</div>`,press,
-      next:()=>parity.indexOf(true),
+      title:'Power sequence',rule:'Press the switches in order: 1, 2, 3, 4. No timer!',
+      guidance:()=> 'Press the outlined switch '+(progress+1)+'.',
+      status:()=> (mistake?'Not that one! Try '+(progress+1)+'. ': 'Next: '+(progress+1)+' · ')+progress+' / 4 connected',
+      solve:()=>{progress=4;mistake=false},
+      markup:`<div class="relay-lamps sequence-board">${ids.map(tile).join('')}</div>`,press,next,
       draw:buttons=>{
         buttons.forEach((el,i)=>{
-          el.setAttribute('aria-label','Bulb '+(i+1)+(on[i]?', lit':', off'));
-          el.setAttribute('aria-pressed',String(on[i]));
-          el.classList.toggle('relay-live',on[i]);
+          const done=order[i]<=progress;
+          el.setAttribute('aria-label','Switch '+order[i]+(done?', connected':''));
+          el.setAttribute('aria-pressed',String(done));
+          el.classList.toggle('relay-live',done);
         });
-        return on.every(Boolean);
+        return progress===4;
       }
     }
   }

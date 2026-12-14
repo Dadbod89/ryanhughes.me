@@ -37,7 +37,7 @@ const brush = `<svg class="brush" aria-hidden="true" preserveAspectRatio="none" 
 const btn=(act,txt,ic='',cls='',attrs='')=>`<button class="${cls}" data-do="${act}" ${attrs}>${cls.includes('paint')?brush:''}${ic?icon(ic):''}<span>${txt}</span></button>`;
 const tool=(cmd,i,lab)=>`<button data-do="${cmd}" title="${lab}" aria-label="${lab}" class="tool">${icon(i)}</button>`;
 const rand=n=>Math.floor(Math.random()*n), pick=arr=>arr[rand(arr.length)];
-const savedKey='lightsOut.dioda.v2';
+const savedKey='lightsOut.emma.playtest.v01';
 const save={volume:.67,muted:false,voice:true,soft:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
   easy:false,nightmare:false,files:[],ends:[],seen:[],best:0,run:null,cleared:0};
 try{
@@ -45,7 +45,7 @@ try{
   if(saved)Object.assign(save,JSON.parse(saved));
   else{
     // Keep unlocked stories and settings from the earlier camera game.
-    const prev=JSON.parse(localStorage.getItem('lightsOut.dioda.v1')||'{}');
+    const prior=localStorage.getItem('lightsOut.dioda.v2'); const prev=JSON.parse(prior||localStorage.getItem('lightsOut.dioda.v1')||'{}'); if(prior)Object.assign(save,prev);
     for(const k of ['files','ends','cleared','volume','muted','voice','motion','soft','easy','nightmare']){
       if(k in prev)save[k]=prev[k];
     }
@@ -86,7 +86,7 @@ function controls(){
     (mode==='play'?tool('pause','pause','Pause (Esc)'):'');
 }
 document.addEventListener('fullscreenchange',controls);
-const character=(id,scary=false)=>id===4?twisted():id===0?dioda():castArt(id,scary);
+const character=(id,scary=false)=>id===4?shellyArt():id===0?dioda():castArt(id,scary);
 function grain(){
   const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
   canvas.width=canvas.height=240;
@@ -95,7 +95,7 @@ function grain(){
   c.putImageData(data,0,0);
   $('grain').style.backgroundImage='url('+canvas.toDataURL()+')';
 }
-let titleTwist=true;
+let titleTwist=false;
 function showForm(){
   const hero=screenEl.querySelector('.starman');
   hero.classList.toggle('emergency',titleTwist);
@@ -164,14 +164,14 @@ function remember(key,id){
 const maskBack=i=>{back.innerHTML=roomImg(i);back.className='bleed'};
 const tip=(type,txt)=>`<li>${icon(type)}<span>${txt}</span></li>`;
 function directions(){
-  if(matchMedia('(pointer: coarse)').matches)return `<ul class="tips">${tip('jump','Move with the <b>arrows</b>. Tap <b>Jump</b> to reach a platform.')}${tip('twist','Tap <em>Twist</em> to double-jump, break webs and drive off enemies.')}${tip('socket','Tap <b>Use</b> at each yellow relay. Repair them all to open the exit.')}</ul>`;
-  return `<ul class="tips">${tip('jump','Move with <b>A / D</b> or arrows. Jump with <b>Space</b>.')}${tip('twist','Press <em>Q</em> to turn into <em>Twisted Dioda</em>. Double-jump, break webs and drive off enemies.')}${tip('socket','Press <b>E</b> at each yellow relay. Repair them all to open the exit.')}</ul>`;
+  if(matchMedia('(pointer: coarse)').matches)return `<ul class="tips">${tip('jump','Move with the <b>arrows</b>. Tap <b>Jump</b> to reach a platform.')}${tip('twist','Tap <em>Ability</em> to use your power. Punch to break webs.')}${tip('socket','Tap <b>Use</b> at each yellow relay. Repair them all to open the exit.')}</ul>`;
+  return `<ul class="tips">${tip('jump','Move with <b>A / D</b> or arrows. Jump with <b>Space</b>.')}${tip('twist','Press <em>Q</em> for your primary ability, <b>F</b> to punch, and <b>R</b> for a special ability. Jump twice to reach high platforms.')}${tip('socket','Press <b>E</b> at each yellow relay. Repair them all to open the exit.')}</ul>`;
 }
 function begin(endless=false){
   if(!endless&&!save.run){save.run={night:0,choices:[],step:'intro',tally:0};persist()}
   if(!endless&&save.run.step==='choice')return crossroads();
   if(!endless&&save.run.step==='surge')return surge();
-  const i=endless?0:save.run.night, n=nights[i], face=endless?4:n.face, actor=people[face];
+  const i=endless?0:save.run.night, n=nights[i], face=endless?0:n.face, actor=people[face];
   setMode('story'); maskBack(endless?0:i);
   const line=endless?'I only keep the parts I like.':n.call;
   const copy=endless?'The station is growing new floors. Get as far as you can on one life. Repair relays, collect sparks and choose an upgrade at each exit. The echoes get faster every floor.':n.intro;
@@ -185,8 +185,8 @@ function begin(endless=false){
       ${i===0?directions():`<ul class="tips">${tip('socket','Repair '+[2,2,3,3,4][i]+' relays in '+rooms[i]+'. Reach the exit on the right.')}${tip('twist',[
         '', 'Dial charges when you get close. Jump just before the rush.',
         'Moth dives at your last position. Keep moving.',
-        'Jump over the waves of static, or twist to absorb them.',
-        'Save some charge for the last stretch. Kit is waiting.'
+        'Jump over the waves of static and stun or slow the Twisteds.',
+        'Repair all relays to awaken the 200-health boss. Kit is waiting.'
       ][i])}</ul>`}
       ${!endless&&save.nightmare?'<small class="hard">Nightmare · Two hearts and faster echoes.</small>':''}
       <div class="startRow">${btn('start',endless?'Start endless':'Start night','play','paint',`data-endless="${endless}"`)}
@@ -203,9 +203,9 @@ function surge(){
     <h2>Eleven seconds</h2>
     <button data-do="listen" data-v="dioda1" class="quote">${icon('speaker')}<span><b>Dioda</b> “I saved eleven seconds for you.”</span></button>
     <p>You open your battery door. Kit is running up the stairs. The dark rushes in behind you, swallowing the station one light at a time.</p>
-    <ul class="tips">${tip('alert','Reach Kit’s door on the right in <em>'+(save.easy?'18':'11')+' seconds</em>. Run through the webs in Twisted form.')}${tip('time','Jump over the striped barricades. Collect sparks to stay charged. You can retry from here.')}</ul>
+    <ul class="tips">${tip('alert','Reach Kit’s door on the right in <em>'+(save.easy?'18':'11')+' seconds</em>. Punch through the webs with F.')}${tip('time','Jump over the striped barricades. Collect sparks to stay charged. You can retry from here.')}</ul>
     <div class="startRow">${btn('start','Open the door','play','paint')}${btn('settings','Settings','gear','plain')}</div>
-  </section><aside class="castIntro"><div class="figure">${character(4)}</div><div class="caption">Twisted Dioda</div></aside></div>`;
+  </section><aside class="castIntro"><div class="figure">${character(0)}</div><div class="caption">Dioda</div></aside></div>`;
   say('dioda1');
 }
 function crossroads(){
@@ -292,8 +292,8 @@ function dialog(id){
   }else if(id==='pause'){
     title='Paused';content=`<div class="pauseMenu">${btn('close','Resume','play','paint')}${btn('help','How to play','book')}${btn('settings','Settings','gear')}${btn('home','Main menu','back')}</div><small>${play.endless?'Leaving ends this run.':'Repaired relays and tapes stay saved.'}</small>`;
   }else{
-    title='How to play';content=directions()+`<p class="helpText">S or Down drops through a platform. Q or Shift switches forms. Your battery recharges in your small body. Sparks refill it faster. Esc or P pauses.</p>
-      <small>On touchscreens, use the buttons below the stage. Tap Jump in midair for a second leap while twisted. Run into purple tapes to save them.</small>
+    title='How to play';content=directions()+`<p class="helpText">S or Down drops through a platform. Q or Shift uses your primary power. F punches. R uses your special power. Esc or P pauses.</p>
+      <small>On touchscreens, use the buttons below the stage. Tap Jump in midair for a second leap. Run into purple tapes to save them.</small>
       <div class="startRow">${btn('close','Back','back','paint')}</div>`;
   }
   layer.innerHTML=`<section class="panel" role="dialog" aria-modal="true" aria-label="${title}">${tool('close','close','Close')}<h2>${title}</h2>${content}</section>`;

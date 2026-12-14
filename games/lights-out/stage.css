@@ -87,6 +87,14 @@
 #player.airborne>div{transform:rotate(-7deg);animation:none}
 #player.airborne :is(.foot,.leftBoot){transform:rotate(-12deg)}
 #player.airborne :is(.foot2,.rightBoot){transform:rotate(15deg)}
+#player.punching{z-index:2}
+#player.punching>div{animation:none!important;transform:translateX(var(--punch-lean,0px)) rotate(var(--punch-tilt,0deg))}
+.emmaPunchArm{display:none}
+#player.punching .emmaIdleArm{display:none}
+#player.punching .emmaPunchArm{display:inline}
+#player.punching .emmaPunchArm .emmaFist{transform-box:view-box;transform-origin:0 0}
+.emmaPunchFX{position:absolute;left:0;top:0;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 34% 36%,#fffef6 0 20%,#ffe873 21% 44%,#ffb234 45% 63%,transparent 64%);clip-path:polygon(50% 0,63% 26%,94% 6%,74% 37%,100% 50%,74% 63%,94% 94%,63% 74%,50% 100%,37% 74%,6% 94%,26% 63%,0 50%,26% 37%,6% 6%,37% 26%);filter:drop-shadow(0 0 10px #fff2a3) drop-shadow(0 0 18px #ffbb48);will-change:transform,opacity}
+.emmaPunchFX:before{content:'';position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle,#fff7ca 0 30%,transparent 58%)}
 .enemy{width:104px;height:125px;margin:-123px 0 0 -52px;filter:drop-shadow(0 0 10px #e4356c8c)}
 .enemy>div{height:100%;width:100%;animation:breathe 1.5s infinite}
 .enemy2>div{animation:hoverWing .65s linear infinite}
@@ -103,6 +111,7 @@
 .lurker{width:max(57cqw,79cqh);left:0;top:5%;--in:-79%;--turn:19deg;animation:lurk .56s ease-out both;transform:rotate(var(--turn))}
 .lurker.far{--in:79%;--turn:-19deg;right:-3%;left:auto}
 .lurker svg,.attackFace svg{width:100%;height:auto}
+
 
 /* Active play and touch controls */
 #hud,.controlsBar{position:absolute;left:2.5cqw;right:2.5cqw;display:flex;align-items:center;justify-content:space-between}
