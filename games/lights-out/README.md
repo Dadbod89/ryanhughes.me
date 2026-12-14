@@ -1,47 +1,29 @@
-# Lights Out
+# Lights Out — Emma's playtest v0.1.3
 
-Open **index.html** in a modern browser. The artwork, music, voices and game are all in this file, so you can play offline. The game contains sudden close-ups and sounds. Settings includes Gentle scares, a motion toggle and separate voice and volume controls.
+Open the generated **index.html** in a modern browser. Artwork, music and voices are embedded for offline play. The game contains jump scares; settings retain Gentle scares, motion and audio controls.
 
-## Play as Dioda
+## Controls
 
-Kit drew you twice on a light bill. Turn it over and the little breaker box unfolds into a rescue machine with a cracked heart and six rainbow claws. You have five nights to find her inside Bellweather’s power station.
+| Action | Keyboard |
+| --- | --- |
+| Move | A/D or left/right |
+| Jump / double jump | Space, W or up |
+| Drop | S or down |
+| Primary ability | Q or Shift |
+| Punch | F |
+| Special ability | R |
+| Interact | E |
+| Pause | Esc or P |
+| Toggle sound | M |
 
-| Action | Keyboard | Touch or mouse |
-| --- | --- | --- |
-| Move | A and D or left and right arrows | Hold Left or Right |
-| Jump | Space, W or up arrow | Jump |
-| Drop through a catwalk | S or down arrow | Drop |
-| Transform or revert | Q or Shift | Twist or Revert |
-| Open a nearby relay | E | Use |
-| Pause | Esc or P | Pause icon |
-| Toggle sound | M | Speaker icon |
+Choose Dioda or Shelly from the main menu. Dioda's Zap stuns for 3.2 seconds and briefly boosts speed; Blackout confuses enemies for 3 seconds during the boss fight. Shelly throws two 15-damage fossils with a 4-second cooldown and can slow enemies for 4 seconds. Both can punch and double-jump. Boss Practice provides a separate encounter with the 200-HP Twisted Dial without changing campaign progress.
 
-Jump onto the first catwalk and stand near the yellow cabinet. Use it to open a puzzle. Fix every relay, then walk through the exit on the right.
+Repair all relays to open each exit (Night 5 also requires defeating the boss). Live Wire and Tune In retain their original puzzles and hint controls. Power Sequence replaces Light Bank: press switches 1–4 in order, without a timer or health penalty for mistakes. Relay controls retain undo, reset and keyboard navigation.
 
-- Dioda’s small body recharges the battery. Collect yellow sparks for a quick top-up.
-- Twisted Dioda can jump a second time in midair, break red webs, cross live coils and banish enemies by touching them. Revert early to save power.
-- Dial rushes, Moth swoops and Chorus sends a wave along the floor. Watch for an exclamation mark and move before the attack.
-- Look above and below the main route for purple cassette tapes. Walk into one to keep it in the Archives.
-
-## At a relay
-
-Rotate the wires to connect the terminals, light the linked bulbs or align the dials. Take your time. The station pauses while you work.
-
-Choose a tile with the mouse, touch, arrows or WASD. Press E, Enter or Space to turn or flip it. Z undoes a move, R resets the board and Esc closes it.
-
-- **Light Bank** starts with the guide on. Tap the bulb with the mint ring or press Enter to follow the guide. The first board takes one press and later boards take two. H hides or shows the guide. Choose **Auto-solve** or press **F** at any time for the full repair and rewards.
-- **Live Wire and Tune In** have a Hint button. Press it or H once for a clue and twice for a guided solution.
-
-## Coming back
-
-Solving a story relay saves a checkpoint and restores one heart and your battery. If you run out of hearts, retry from your latest checkpoint. Collecting a tape saves it immediately. You can retry the final escape from the battery door.
-
-Choices change Dioda’s abilities, the enemies you encounter and which endings are possible. Discover four endings, collect fifteen tapes for a hidden recording and finish the story to unlock Nightmare. Endless mode builds new floors and lets you choose an upgrade at each exit. Its high score is saved separately.
-
-Keep the HTML file in the same place and allow browser storage for persistent progress. Embedded previews and private windows can limit storage. Where the old camera game’s saves are accessible, this version keeps unlocked tapes, endings, difficulty unlocks and preferences. The new campaign and Endless score start fresh.
+Campaign, archives and unlockables build on the original game. Browser storage is needed for persistent progress. Multiplayer is not yet implemented. Shelly's artwork is provisional. Targeted Chromium tests of combat and puzzle changes passed in the standalone playtest; full campaign testing remains outstanding.
 
 ## Rebuild
 
-Run `node build.mjs` in this folder after editing a source file. No package installation or server is needed.
+Run `node build.mjs` in this folder, or `npm run build:lights-out` from the repository root. Generated HTML remains ignored by Git. The latter command copies the game into the site's public directory.
 
-Both forms of Dioda are adapted from the two supplied drawings. The other mascots, environments, story and score were made for this game. Voices were synthesized locally with Kokoro. Speech credits and font notices are embedded at the end of the HTML file.
+Dioda's artwork is based on the supplied drawings. Original game art, sound, speech credits and font notices are retained. See the original Git history for prior releases and implementation.
