@@ -13,7 +13,7 @@ const description='Choose a hero, explore a haunted power station, and team up w
 const url='https://ryanhughes.me/games/lights-out/'
 const page = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#100e19">
-<title>Lights Out · Emma Playtest v0.2.2</title>
+<title>Lights Out · Emma Playtest v0.2.3</title>
 <meta name="description" content="${description}">
 <link rel="canonical" href="${url}">
 <link rel="icon" type="image/png" sizes="256x256" href="../../images/games/lights-out-icon.png">

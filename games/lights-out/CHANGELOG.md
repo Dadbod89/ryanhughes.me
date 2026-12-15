@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.3 — 2026-12-15
+- Redesign Super Dad with casual clothing, a Bengals-inspired cap, beard and cape; retain his abilities and the existing co-op protocol.
+
 ## 0.2.2 — 2026-12-15
 - Add same-origin WebSocket room relay with clickable invitations, three-player cap and deployment instructions.
 - Reduce main menu to four choices; keep other modes in a submenu.

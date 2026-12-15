@@ -1,8 +1,8 @@
-# Lights Out v0.2.2 — multiplayer deployment
+# Lights Out v0.2.3 — multiplayer deployment
 
 ## What changes
 
-The existing game build now includes the four heroes, Dessa's laboratory co-op mission, Super Dad's hat and beard, and a simplified menu. The original campaign, assets and existing save handling are retained. Online rooms allow one host and at most two guests. The host simulates the game; the Worker relays WebSocket messages through a per-room SQLite-backed Durable Object.
+The existing game build now includes the four heroes, Dessa's laboratory co-op mission, Super Dad's redesigned casual clothing, Bengals-inspired cap and beard, and a simplified menu. The original campaign, assets and existing save handling are retained. Online rooms allow one host and at most two guests. The host simulates the game; the Worker relays WebSocket messages through a per-room SQLite-backed Durable Object.
 
 The same-origin endpoint is /lo-room/*; other routes continue serving existing static assets. No account, microphone, public matchmaking, TURN server or third-party signaling is required for hosted rooms. Room codes are randomly generated (12 characters); links use a URL fragment so the invite is not part of an HTTP page request. The relay must still process the room code for WebSocket routing. Share invites privately with known friends; a code is a bearer invite, not an authenticated identity. No game messages are deliberately persisted. Cloudflare may retain infrastructure logs according to account settings. Connections and message rates are bounded per room/socket; consider Cloudflare rate limiting for public abuse and review account usage limits. Active games send frequent state messages and may incur Cloudflare charges.
 

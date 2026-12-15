@@ -1,4 +1,4 @@
-# Lights Out — Emma's playtest v0.2.2
+# Lights Out — Emma's playtest v0.2.3
 
 Open the generated **index.html** in a modern browser. Artwork, music and voices are embedded for offline play. The game contains jump scares; settings retain Gentle scares, motion and audio controls.
 
