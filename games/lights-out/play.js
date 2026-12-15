@@ -172,8 +172,8 @@ function useStation(){
   }
 }
 function stepPlayer(g,dt){
-  const dir=Number(held.has('right'))-Number(held.has('left'));
-  const max=(g.finale?342:276)*g.speed*(g.boostUntil>g.age?1.12:1);
+  const dir=g.dashUntil>g.age?g.dashDir:Number(held.has('right'))-Number(held.has('left'));
+  const max=g.dashUntil>g.age?620:(g.finale?342:276)*g.speed*(g.finale?1:HEROES[g.hero].speed)*(g.boostUntil>g.age?1.12:1);
   if(dir){g.facing=dir;g.firstStep=true;g.running=true}
   g.vx+=clamp(dir*max-g.vx,-dt*2450,dt*2450);
   const oldX=g.x;
@@ -247,7 +247,9 @@ function makeShot(e){
 function threats(g,dt){
   const tick=dt*g.tempo;
   for(const e of g.enemies){
-    if(e.gone||(e.boss&&!g.bossActive)||Math.abs(g.x-e.x0)>940)continue;
+    if(e.gone||(e.boss&&!g.bossActive))continue;
+    if(e.boss){dessaSoloAI(g,e,dt);continue;}
+    if(Math.abs(g.x-e.x0)>940)continue;
     if(e.stunUntil>g.age||g.blackoutUntil>g.age){continue;}
     const tick=dt*g.tempo*(e.slowUntil>g.age?.5:1);
     const dx=g.x-e.x;
@@ -330,7 +332,7 @@ function burst(x,y,color,n){
 }
 function hurt(id){
   const g=play;
-  if(g.done||g.immune>0||g.halt>0||g.twist)return;
+  if(g.done||g.immune>0||g.halt>0||g.twist||g.shieldUntil>g.age)return;
   g.hp--;g.immune=g.easy?3.1:2.1;
   updateLife();
   if(g.hp<=0){lose(id);return}
@@ -395,7 +397,7 @@ function paintFrame(g){
     $('battery').firstElementChild.style.transform='scaleX('+energy/100+')';
     $('battery').title=energy+'%';
     $('pad-twist').classList.toggle('low',g.primaryUntil>g.age);
-    $('pad-twist').querySelector('span').textContent=g.hero==='Shelly'?'Fossils':'Zap';
+    $('pad-twist').querySelector('span').textContent=HEROES[g.hero].q;
     screenEl.classList.toggle('twisting',g.twist);
   }
   if(g.finale){
@@ -414,7 +416,7 @@ function paintFrame(g){
     e.el.classList.toggle('rush',e.state==='rush'||e.state==='swoop');
     if(e.state==='swoop'||e.state==='rush'){
       if(!e.angry){e.angry=true;e.el.firstElementChild.innerHTML=character(e.id,true)}
-    }else if(e.angry){e.angry=false;e.el.firstElementChild.innerHTML=character(e.id)}
+    }else if(e.angry){e.angry=false;e.el.firstElementChild.innerHTML=character(e.id,!!e.boss)}
   }
   for(const s of g.shots)s.el.style.transform=`translate3d(${s.x}px,${s.y}px,0)`;
   for(let i=g.fx.length-1;i>=0;i--){

@@ -1,4 +1,4 @@
-# Lights Out — Emma's playtest v0.1.3
+# Lights Out — Emma's playtest v0.2.2
 
 Open the generated **index.html** in a modern browser. Artwork, music and voices are embedded for offline play. The game contains jump scares; settings retain Gentle scares, motion and audio controls.
 
@@ -20,7 +20,7 @@ Choose Dioda or Shelly from the main menu. Dioda's Zap stuns for 3.2 seconds and
 
 Repair all relays to open each exit (Night 5 also requires defeating the boss). Live Wire and Tune In retain their original puzzles and hint controls. Power Sequence replaces Light Bank: press switches 1–4 in order, without a timer or health penalty for mistakes. Relay controls retain undo, reset and keyboard navigation.
 
-Campaign, archives and unlockables build on the original game. Browser storage is needed for persistent progress. Multiplayer is not yet implemented. Shelly's artwork is provisional. Targeted Chromium tests of combat and puzzle changes passed in the standalone playtest; full campaign testing remains outstanding.
+Campaign, archives and unlockables build on the original game. Browser storage is needed for persistent progress. The separate laboratory expedition supports up to three players using invite-only rooms. Choose Play with friends to host or join. Boulder and Super Dad round out the four heroes; Super Dad heals teammates. See MULTIPLAYER.md for the hosted relay setup, test plan and limitations. Shelly's artwork is provisional. The full campaign and production deployment still need regression testing.
 
 ## Rebuild
 
