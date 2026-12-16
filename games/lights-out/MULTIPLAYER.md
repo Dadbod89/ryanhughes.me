@@ -20,6 +20,8 @@ Open the local URL printed by Wrangler at /games/lights-out/ in three separate b
 
 At 320 and 360 pixels wide, tap Special and Use in the lab. Both buttons should fit on screen. Check that mute and fullscreen work during the mission on desktop and mobile.
 
+Open a full room’s invite and check that the room-full message stays visible. Remove a player and check that they see why they left and can no longer pick a hero. Close the room and open its invite again. The game should say it can’t find the room.
+
 ## Deployment (Ryan only)
 
 Review the added Durable Object binding and initial migration, Cloudflare account plan/quotas, and existing Worker settings. Once satisfied, merge the PR and use the normal workflow:
