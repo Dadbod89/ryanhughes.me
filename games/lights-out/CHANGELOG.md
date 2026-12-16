@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.3 — 2026-12-15
+- Redesign Super Dad with casual clothing, a Bengals-inspired cap, beard and cape; retain his abilities and the existing co-op protocol.
+
+## 0.2.2 — 2026-12-15
+- Add same-origin WebSocket room relay with clickable invitations, three-player cap and deployment instructions.
+- Reduce main menu to four choices; keep other modes in a submenu.
+
+## 0.2.1
+- Add Super Dad's hat and beard; simplify lobby guidance.
+
+## 0.2.0
+- Four heroes, Dessa's laboratory, team objectives and revival; co-op expedition prototype.
+
 ## 0.1.3 — 2026-12-14
 - Replace Light Bank with Power Sequence; retain wire and dial puzzles.
 - Animate full arm and fist for both heroes; synchronize damage with extension.

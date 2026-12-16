@@ -86,7 +86,7 @@ function controls(){
     (mode==='play'?tool('pause','pause','Pause (Esc)'):'');
 }
 document.addEventListener('fullscreenchange',controls);
-const character=(id,scary=false)=>id===4?shellyArt():id===0?dioda():castArt(id,scary);
+const character=(id,scary=false)=>id===7?dadArt():id===6?boulderArt():id===5?dessaArt(scary):id===4?shellyArt():id===0?dioda():castArt(id,scary);
 function grain(){
   const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
   canvas.width=canvas.height=240;
@@ -171,7 +171,7 @@ function begin(endless=false){
   if(!endless&&!save.run){save.run={night:0,choices:[],step:'intro',tally:0};persist()}
   if(!endless&&save.run.step==='choice')return crossroads();
   if(!endless&&save.run.step==='surge')return surge();
-  const i=endless?0:save.run.night, n=nights[i], face=endless?0:n.face, actor=people[face];
+  const i=endless?0:save.run.night, n=nights[i], face=endless?0:i===4?5:n.face, actor=people[face];
   setMode('story'); maskBack(endless?0:i);
   const line=endless?'I only keep the parts I like.':n.call;
   const copy=endless?'The station is growing new floors. Get as far as you can on one life. Repair relays, collect sparks and choose an upgrade at each exit. The echoes get faster every floor.':n.intro;
@@ -186,7 +186,7 @@ function begin(endless=false){
         '', 'Dial charges when you get close. Jump just before the rush.',
         'Moth dives at your last position. Keep moving.',
         'Jump over the waves of static and stun or slow the Twisteds.',
-        'Repair all relays to awaken the 200-health boss. Kit is waiting.'
+        'Repair all relays to face Twisted Dessa. Watch her dash and claws. Kit is waiting.'
       ][i])}</ul>`}
       ${!endless&&save.nightmare?'<small class="hard">Nightmare · Two hearts and faster echoes.</small>':''}
       <div class="startRow">${btn('start',endless?'Start endless':'Start night','play','paint',`data-endless="${endless}"`)}

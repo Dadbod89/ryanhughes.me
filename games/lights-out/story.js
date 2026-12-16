@@ -43,7 +43,7 @@ const nights=[
   after:['Your two notes come back, one breath behind.','The applause slows to rain on a tin roof.']},
  {name:'The little switch',face:0,
   call:'You kept the porch light on. I could see it from inside the wires.',
-  intro:'The Nursery smells of sawdust and warm plastic. In your old cradle lies the other half of the light bill. Kit signed both drawings with the same name. She pressed so hard you can feel each letter with your eye shut.',
+  intro:'The Nursery smells of sawdust and warm plastic. In your old cradle lies the other half of the light bill. Kit signed both drawings with the same name. She pressed so hard you can feel each letter with your eye shut. In a sealed laboratory, you find Dessa, the scientist who caused the Twisted outbreak. Repair the relays to reach her. She is not finished with her experiment.',
   shift:'The relay opens. Kit is holding back a tide of faces with both arms. You take the weight with both hands. At last she has a hand free to touch your cheek. You ask, “Can I come home with you?”',
   question:'One charge left. Who gets tomorrow?'}
 ];
