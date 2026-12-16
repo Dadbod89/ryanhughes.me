@@ -5,3 +5,8 @@
 .emma22Extras{display:flex;flex-direction:column;gap:14px;max-width:min(420px,85%);margin:6vh auto;padding-bottom:30px}.emma22Extras button{min-height:44px;font:clamp(20px,3.5cqh,30px) var(--block);justify-content:flex-start}
 .partyLobbyHead{margin:5px 0 12px}.partyLobbyHead .dessaPortrait{width:clamp(60px,12cqh,105px);height:clamp(75px,16cqh,145px)}.partyLobbyHead h1{font-size:clamp(28px,5.4cqh,52px)}.partyInvite .plain{font:600 14px system-ui;min-height:40px}.inviteFallback{width:100%;padding:12px;color:#fff;background:#171425;border:1px solid #8accc5;user-select:text}.partyHeroGrid[hidden]{display:none}
 @container game (max-aspect-ratio:1/1){.mainmenu.emma22Main:has([data-do="partyMenu"]){top:57%;height:31%;width:80%;left:50%;transform:translateX(-50%)}.mainmenu.emma22Main:has([data-do="partyMenu"]) button{font-size:clamp(15px,5cqw,27px)}.mainmenu.emma22Main:has([data-do="partyMenu"]) .paint{font-size:clamp(19px,6cqw,30px)}}
+[data-view="partyGame"] #tools{z-index:11}
+@container game (max-width:410px){
+ .partyBottom{flex-wrap:wrap}
+ .partyBottom #partyAbilities{order:-1;flex-basis:100%;flex-direction:row;justify-content:space-around}
+}

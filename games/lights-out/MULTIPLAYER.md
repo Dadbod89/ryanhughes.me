@@ -18,6 +18,8 @@ From the repository root:
 
 Open the local URL printed by Wrangler at /games/lights-out/ in three separate browser tabs. Host a room, copy its invite link, and open it in the other tabs. Check three unique heroes, guest inputs, shared objectives, boss damage and victory, a fourth player being rejected, and disconnect/replay behavior. Check an ordinary website page and an unknown URL (404). The mocked Node protocol tests are not a substitute for this integration test. The host must keep the game tab open; refreshing or closing it ends the session. No reconnect or late join to an active mission yet.
 
+At 320 and 360 pixels wide, tap Special and Use in the lab. Both buttons should fit on screen. Check that mute and fullscreen work during the mission on desktop and mobile.
+
 ## Deployment (Ryan only)
 
 Review the added Durable Object binding and initial migration, Cloudflare account plan/quotas, and existing Worker settings. Once satisfied, merge the PR and use the normal workflow:
