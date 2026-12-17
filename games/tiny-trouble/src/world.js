@@ -14,6 +14,7 @@ const titles=[
 ].flatMap(s=>s.split('|'));
 const F=222, EXIT=482, paintColors=['#42d6ce','#ff77ac','#ffc450','#b69aff'];
 function makeLevel(index){
+ if(index>=100)return buddyLevel(index);
  const k=index%10,d=floor(index/10),n=index+1;
  let a={index,k,d,n,title:titles[index],theme:['dawn','candy','night','mint','dawn','snow','night','candy','mint','night'][d],platforms:[],stars:[],pads:[],zones:[],bumps:[],springs:[],boxes:[],drops:[],lamps:[],open:false,need:0,done:0,duel:[3,6,8].includes(k),pop:k===3,active:0};
  const ledge=(x,y,w=66,travel=0,phase=0)=>a.platforms.push({x,y,base:y,w,travel,phase});
@@ -129,11 +130,11 @@ function newGame(level,roster,classic=false){
   }
  }
  const players=roster.map((who,i)=>newPet(who,a.duel?[49,440,179,318,132,365,222,270][i]:[32,71,109,144,182,217,254,288][i]));
- if(players.length===1&&(a.duel||a.stack))players.push(newPet({id:8,h:(players[0].h+3)%8,skin:1},a.stack||361,true));
+ if(players.length===1&&(a.duel||a.stack))players.push(newPet({id:8,h:(players[0].h+3)%pets.length,skin:1},a.stack||361,true));
  return setupRound({level,a,players,age:0,playTime:0,elapsed:0,shots:[],won:false,earned:0,prior:prefs.best[level]||0,ready:a.duel?2.4:0,events:[],eventId:0},classic)
 }
 function levelPage(){
- backdrop('LEVELS');button('SPECIALS',66,25,98,24,()=>go('specials'),'mint',1.25);
+ backdrop('LEVELS');button('BUDDY PACK',323,25,99,24,()=>openPack(false),'gold',1.25);button('SPECIALS',66,25,98,24,()=>go('specials'),'mint',1.25);
  let count=chapters.length;
  iconBtn('prev',66,58,()=>{page=mod(page-1,count);picked=page*10},'blue');
  iconBtn('next',417,58,()=>{page=mod(page+1,count);picked=page*10},'blue');

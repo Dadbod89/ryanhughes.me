@@ -1,6 +1,6 @@
 // Each invite maps to one ephemeral room. The host simulates the level.
 // Socket attachments survive hibernation. No database or room history is needed.
-const VERSION = 'TT021';
+const VERSION = 'TT023';
 const ROOM = /^[A-HJ-NP-Z2-9]{6}$/;
 const headers = { 'Cache-Control': 'no-store' };
 const fail = (reason, status = 400) => new Response(reason, { status, headers });
@@ -33,7 +33,7 @@ function send(socket, packet) {
 }
 
 const count = n => Number.isSafeInteger(n) && n >= 0;
-const choices = new Map([['say', 8], ['digit', 12], ['elf', 1], ['question', 4], ['guess', 6]]);
+const choices = new Map([['say', 8], ['digit', 12], ['elf', 1], ['question', 4], ['guess', 6], ['hide', 12], ['ready', 1], ['tile', 50], ['down', 1], ['clue', 2]]);
 
 // Rebuild guest packets so extra fields, text and claimed player IDs never reach the host.
 function guestPacket({ type, round, l, r, j, u, kind, value }) {
@@ -88,7 +88,7 @@ export class TinyTroubleRoom {
       const skin = Number(params.get('skin'));
       send(host, {
         type: 'join', link,
-        h: count(hero) && hero < 8 ? hero : 0,
+        h: count(hero) && hero < 14 ? hero : 0,
         skin: count(skin) && skin < 5 ? skin : 0,
       });
     }

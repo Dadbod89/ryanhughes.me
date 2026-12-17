@@ -19,7 +19,7 @@ function dialog(g){
   if(party)txt('FRIENDS ARE STILL PLAYING',256,170,1,pink);
   button('GOT IT',184,192,144,35,()=>pause(''),'mint',2)
  }else{
-  txt(party?'FRIENDS KEEP PLAYING DURING THIS MENU':'MOVE A/D OR ARROWS     JUMP W OR SPACE',256,83,1,ice);
+  txt(party?'FRIENDS KEEP PLAYING DURING THIS MENU':g.a.buddy?'USE THE CONTROLS AT THE BOTTOM':'MOVE A/D OR ARROWS     JUMP W OR SPACE',256,83,1,ice);
   txt(party?'ROOM '+party.code:mode==='duo'?'P1 USE F    P2 ARROWS AND ENTER':'USE E    HINT H    PAUSE ESC',256,98,1,ice);
   button('RESUME',90,119,153,32,()=>pause(''),'mint');
   button(prefs.mute?'SOUND OFF':'SOUND ON',266,119,153,32,()=>{prefs.mute=!prefs.mute;save();SFX.unlock()},'blue');
@@ -50,7 +50,7 @@ function result(g){
  }
  button('REPLAY',82,174,107,36,()=>start(g.level,null,g.classic),'blue');
  button('LEVELS',200,174,108,36,()=>{if(party){party.started=false;partyBroadcast({type:'lobby',roster:party.roster})}game=null;levels()},'lilac');
- button(g.level<99?'NEXT':'FIRST',319,174,108,36,()=>start((g.level+1)%100),'gold',1.5,'play');
+ button(g.level===99||g.level===103?'FIRST':'NEXT',319,174,108,36,()=>start(afterLevel(g)),'gold',1.5,'play');
  button(party?'LOBBY':'HOME',200,220,108,26,exitPlay,'coral',1)
 }
 function onlinePage(){

@@ -24,6 +24,7 @@ function hiddenElf(g){
 }
 function specialPage(){
  backdrop('SPECIALS');
+ button('BUDDY PACK',67,25,105,26,()=>openPack(!party&&mode==='solo'),'coral');
  txt('PICK A BIG CHALLENGE',256,56,1,ice);
  specials.forEach((s,i)=>{
   let n=(i+1)*10,x=61+(i%2)*198,y=73+floor(i/2)*36;

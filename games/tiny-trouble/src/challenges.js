@@ -64,7 +64,7 @@ function specialFront(g){
    let x=256-width/2+i*47;
    slab(x,43,44,22,ink);txt(whoName(q)+(q===p?' IT':''),x+22,46,1,q===p?'#ff8097':playerCol(q.id));txt(q.free.toFixed(1)+'S',x+22,55,1,white)
   });
-  if(a.beam){let b=a.beam;line(b.x-1,b.y-1,b.tx-1,b.ty-1,'#ff3963',4);line(b.x,b.y,b.tx,b.ty,white,2);sparkle(b.tx,b.ty,lemon,2)}
+  drawLaser(a,p);
   let x=clamp(p.x,24,488);
   slab(x-22,p.y-48,44,14,'#9b123d');txt('IT '+a.chase.toFixed(1),x,p.y-44,1,white);
   for(let i=0;i<9;i++){let u=time*2+i*6.28/9;box(p.x+20*cos(u),p.y-16+18*sin(u),3,3,'#ff456c')}
@@ -72,6 +72,7 @@ function specialFront(g){
 }
 function specialGoal(g){
  let a=g.a;
+ if(a.buddy)return a.goal;
  if(a.room&&!a.key)return a.done===a.clues.length?'STACK UP AND UNLOCK THE SAFE':a.done+'/'+a.clues.length+'  SEARCH BEHIND FURNITURE';
  if(a.bridge)return a.crossed<5?a.crossed+'/5   LAND ON EACH ISLAND IN ORDER':'TAP THE SWITCH ON THE LAST ISLAND';
  if(a.special===30)return whoName(g.players.find(p=>p.id===a.it)||g.players[0])+' IS IT    '+a.chase.toFixed(1)+'S   /   MATCH '+Math.ceil(a.match)+'S';
@@ -82,7 +83,7 @@ function specialGoal(g){
 }
 function specialLabel(a,p){
  if(a.room&&!a.key)return p?.y<160&&p.x>310?'SAFE':'SEARCH';
- if(a.special===30)return p?.id===a.it?(a.grace>0?'WAIT':'TAG'):'RUN';
+ if(a.special===30)return p?.id===a.it?(a.grace>0||p.cool>0?'WAIT':'FIRE'):'DODGE';
  if(a.ornaments)return 'LIGHT';
  if(a.bridge&&(a.crossed<5||!near(p||{},a.pads[0],24,16)))return a.flash?'WAIT':'GLOW';
  if(a.shopping)return a.shopping.some(s=>abs(p?.x-s.x)<24)?'BAG':'PAINT';
@@ -91,11 +92,38 @@ function specialLabel(a,p){
 function specialTip(g,p){
  let a=g.a;
  if(a.room&&!a.key)return a.done<a.clues.length?'SEARCH BY EACH QUESTION MARK':'STAND ON A PAL AND JUMP!';
- if(a.special===30)return p?.id===a.it?(a.grace>0?'TAG RECHARGING!':'GET CLOSE. TAP TAG!'):'DODGE THE RED TAGGER!';
+ if(a.special===30)return p?.id===a.it?(a.grace>0?'GET READY TO FIRE':'FACE A PAL AND FIRE!'):a.charge?'JUMP OVER THE BEAM!':'DODGE FOR 10 SECONDS!';
  if(a.ornaments)return a.lit===3?'TAP LIGHT AT THE TREE':'JUMP THRU EACH ORNAMENT';
  if(a.bridge)return a.reveal?'REMEMBER WHERE TO JUMP':'TAP GLOW FOR A PEEK';
  if(a.beast)return a.listen?'FREEZE!':'JUMP OVER THE SQUEAKY TOYS';
  if(a.shopping)return 'PAINT. BAG A MATCHING ITEM.';
  if(a.special===20)return 'CLIMB TO THE RED SWITCH';
  return 'TAP USE ON EACH RED BUTTON'
+}
+function drawLaser(a,p){
+ const d=p.facing,y=p.y-14,x=p.x;
+ if(a.charge&&p.id===a.charge.owner){
+  const lock=a.charge;
+  for(let j=27;j<W;j+=14){
+   let cx=x+j*lock.dir;if(cx>W||cx<0)break;
+   box(cx-4,y-2,9,4,'#bb1745');box(cx-3,y-1,7,2,'#ffdb72')
+  }
+  const mid=clamp(x+lock.dir*101,70,442);
+  pill('JUMP!  '+lock.left.toFixed(1),mid,y-29,lemon,106,1.5)
+ }
+ if(!a.grace&&!p.bot&&!p.cool){
+  for(let j=30;j<512;j+=16)box(x+j*d,y,3,1,'#ff97af')
+ }
+ c.save();c.translate(round(x),round(y));c.scale(d,1);
+ slab(8,-5,17,11,ink);box(11,-3,11,6,ice);box(11,1,10,2,'#4c74bd');
+ slab(20,-6,7,13,ink);box(22,-4,3,9,a.grace||p.cool?'#876fa4':'#ff305f');
+ box(12,-2,6,2,white);box(11,5,5,3,ink);
+ if(a.charge)puff(26,0,round(4+4*(1-a.charge.left)),5,white,pink);
+ c.restore();
+ if(a.beam){
+  const b=a.beam,L=Math.min(b.x,b.tx),w=abs(b.tx-b.x)+1;
+  c.save();c.globalAlpha=clamp(b.life*8,0,1);
+  box(L,b.y-6,w,13,'#ff3b784d');box(L,b.y-3,w,7,'#ff0c49');box(L,b.y-1,w,3,white);
+  sparkle(clamp(b.tx,6,505),b.ty,lemon,2);c.restore()
+ }
 }

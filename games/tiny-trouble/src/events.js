@@ -37,6 +37,9 @@ canvas.addEventListener('pointermove',e=>{
 for(let ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{if(heldPointers.delete(e.pointerId))held()});
 function keyFor(s){
  let m=mode==='duo',id=m&&['ArrowLeft','ArrowRight','ArrowUp','Enter','NumpadEnter','Slash'].includes(s)?1:myID();
+ if(game?.a.n===102&&game.a.flight&&['ArrowUp','ArrowDown','KeyW','KeyS'].includes(s)){
+  return {id:m&&s.startsWith('Arrow')?1:myID(),key:s==='ArrowUp'||s==='KeyW'?'left':'right'}
+ }
  let key=({KeyA:'left',KeyD:'right',KeyW:'jump',Space:'jump',KeyE:'use',KeyF:'use',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',Enter:'use',NumpadEnter:'use',Slash:'use'})[s];
  return key?{id,key}:null
 }
@@ -44,6 +47,7 @@ window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  const s=e.code;if(view==='join'&&s!=='Escape'){if(s==='Enter'){e.preventDefault();connectRoom(codeBox.value)}return}
  if(e.repeat)return;
+ if(view==='game'&&!overlay&&!game.won&&game.a.special===104&&(s==='KeyS'||s==='ArrowDown')){e.preventDefault();chooseAction('down',0,mode==='duo'&&s==='ArrowDown'?1:myID());return}
  if(roomChoiceKey(s)){e.preventDefault();return}
  SFX.unlock();
  if(s==='Escape'||s==='KeyP'){
@@ -58,7 +62,7 @@ window.addEventListener('keydown',e=>{
   if(view==='home')choose('solo');
   else if(view==='pick'&&mode==='solo')start(picked);
   else if(view==='levels')start(picked);
-  else if(view==='game'&&game.won&&!guest())start((game.level+1)%100);
+  else if(view==='game'&&game.won&&!guest())start(afterLevel(game));
   else if(overlay)pause('')
  }
 });
@@ -74,6 +78,7 @@ function draw(){
  else if(view==='friends')friends();
  else if(view==='sound')soundPage();
  else if(view==='levels')levelPage();
+ else if(view==='pack')packPage();
  else if(view==='specials')specialPage();
  else if(view==='game'){displayGame(game);if(!overlay&&safePlayer(game)<0)particles()}
  else onlinePage();

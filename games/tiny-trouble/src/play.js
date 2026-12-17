@@ -3,7 +3,7 @@ const dt=1/90,groundSpeed=153;
 function resetInputs(){inputs=range(9).map(()=>({left:false,right:false,jump:false,use:false,j:0,u:0}));heldPointers.clear();if(typeof keys!=='undefined')keys.clear()}
 function start(level,remote,classic=false){
  if(!remote&&guest())return;
- if(!Number.isInteger(level)||level<0||level>=titles.length)return;
+ if(!Number.isInteger(level)||level<0||level>=titles.length+buddyNames.length)return;
  let roster=party?party.roster:mode==='duo'?[character(0),character(1)]:[character(0)];
  if(party&&!guest()&&roster.length<2){notify('WAIT FOR A FRIEND TO JOIN');return}
  elfAwarded=!!remote?.a?.elf?.found;modalOwner=-1;picked=level;prefs.last=level;save();game=remote||newGame(level,roster,classic);go('game');fx=[];spark=[];clock=0;
@@ -38,7 +38,7 @@ function finish(g){
 }
 function record(g){
  const key=scoreKey(g);prefs.stars[key]=Math.max(g.earned,prefs.stars[key]||0);
- prefs.best[key]=Math.min(g.elapsed,prefs.best[key]||Infinity);prefs.last=Math.min(99,g.level+1);save()
+ prefs.best[key]=Math.min(g.elapsed,prefs.best[key]||Infinity);prefs.last=g.level>=100?Math.min(103,g.level+1):Math.min(99,g.level+1);save()
 }
 function near(p,o,r=21,h=11){return abs(p.x-o.x)<=r&&abs(p.y-o.y)<=h}
 function unlocked(a){
@@ -145,7 +145,7 @@ function stepPlayer(g,p,input){
  for(let key of ['immune','swing','cool','stun','talkTime','dead'])if(p[key]>0)p[key]=Math.max(0,p[key]-dt);
  if(p.dead>0||a.room&&a.keeper===p.id){p.vx=0;return}
  let dir=Number(input.right)-Number(input.left);
- if(input.jump)p.jumpBuffer=.14;
+ if(input.jump||input.use&&a.special===30&&a.it!==p.id){p.jumpBuffer=.14;if(a.special===30&&a.it!==p.id)input.use=false}
  if(a.light==='STOP'&&!a.open&&!unlocked(a)&&p.x>32&&p.x<452&&(dir||input.jump)&&a.remaining<1.1&&p.immune<=0){
   effect(g,'oops',p.x,p.y-30,'FROZEN!',pink);p.x=Math.max(28,p.x-78);p.vx=0;p.stun=.7;p.immune=1.19;p.jumpBuffer=0
  }
@@ -155,7 +155,7 @@ function stepPlayer(g,p,input){
   p.vy=-347;p.jumpBuffer=0;p.coyote=0;p.support=0;effect(g,'jump',p.x,p.y,'',ice)
  }
  p.jumpBuffer=Math.max(0,p.jumpBuffer-dt);
- const max=p.bot?100+a.d*4:groundSpeed;
+ const max=p.bot?(a.special===30?87:100+a.d*4):groundSpeed;
  p.vx+=clamp(dir*max-p.vx,-dt*1530,dt*1530);
  let oldX=p.x;p.x=clamp(p.x+p.vx*dt,17,W-17);
  pushBoxes(a,p,oldX);p.travel+=abs(p.x-oldX);
@@ -202,6 +202,7 @@ function step(g){
  if(g.won)return;let a=g.a;g.age+=dt;
  if(a.elf&&!a.elf.found&&g.age-a.elf.at>=9){let e=a.elf;e.at=g.age;e.x=512-e.x;e.y=80+roll(42)}
  if(g.ready>0){g.ready=Math.max(0,g.ready-dt);if(!g.ready)effect(g,'go',256,117,'GO!',mint);return}
+ if(a.buddy){buddyTick(g);return}
  g.playTime+=dt;
  if(a.special){specialTick(g);if(g.won||a.ask)return}
  if(a.duel&&!unlocked(a))a.active+=dt;

@@ -1,5 +1,5 @@
 // Lights Out v0.2.6 transport. Same-origin relay for the optional local server and PeerJS for static hosting.
-const PARTY_VERSION='TT020';let partyPeerPromise;
+const PARTY_VERSION='TT023';let partyPeerPromise;
 async function partyRelayRequest(path,body,token,signal,keepalive=false){const headers={};if(token)headers['X-TT-Session']=token;const opts={method:body===undefined?'GET':'POST',headers,cache:'no-store',signal,keepalive};if(body!==undefined){headers['Content-Type']='application/json';opts.body=JSON.stringify(body)}const res=await fetch('/tt-relay/'+path,opts),data=await res.json();if(!res.ok)throw Error(data.error||'Relay request failed');return data;}
 class PartyRelayConnection extends PartyRelayEvents{
  constructor(owner,peer,key,metadata){super();this.owner=owner;this.peer=peer;this.key=key;this.metadata=metadata;this.open=false;this.closed=false}

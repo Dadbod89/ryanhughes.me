@@ -3,7 +3,7 @@ import test from 'node:test';
 import site, { TinyTroubleRoom } from './games.mjs';
 
 const origin = 'https://ryanhughes.me';
-const url = origin + '/tt-room/ABC234?v=TT021&role=';
+const url = origin + '/tt-room/ABC234?v=TT023&role=';
 const upgrade = { Upgrade: 'websocket', Origin: origin };
 const req = (path, headers = upgrade) => new Request(path, { headers });
 
@@ -53,11 +53,11 @@ test('site routes remain separate, upgrades require same origin and matching ver
   assert.equal(await (await site.fetch(req(origin + '/'), env)).text(), 'asset');
   const version = async route => (await (await site.fetch(req(origin + route), env)).json()).version;
   assert.equal(await version('/lo-room/health'), 'LO022');
-  assert.equal(await version('/tt-room/health'), 'TT021');
+  assert.equal(await version('/tt-room/health'), 'TT023');
   assert.equal(site.fetch(req(url + 'host', {}), env).status, 426);
   assert.equal(site.fetch(req(url + 'host', { ...upgrade, Origin: 'https://other.example' }), env).status, 403);
   assert.equal(site.fetch(req(url + 'nobody'), env).status, 400);
-  assert.equal(site.fetch(req(url.replace('TT021', 'TT020') + 'host'), env).status, 400);
+  assert.equal(site.fetch(req(url.replace('TT023', 'TT020') + 'host'), env).status, 400);
   assert.equal(site.fetch(req(url.replace('ABC234', 'abc-12') + 'host'), env).status, 400);
   assert.equal(await site.fetch(req(url + 'host'), env).text(), 'ABC234');
 });

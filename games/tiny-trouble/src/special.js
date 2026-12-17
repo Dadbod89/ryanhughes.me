@@ -14,6 +14,7 @@ function holiday(date=new Date()){return date.getFullYear()===2026&&date.getMont
 function setupRound(g,classic){
  let a=g.a,players=g.players;
  g.classic=!!classic;modalOwner=-1;
+ if(a.buddy){buddySetup(g);g.prior=prefs.best[scoreKey(g)]||0;return g}
  if(holiday()){
   let pos=[[24,117],[489,111],[148,91],[319,94],[60,124],[456,133],[118,122],[279,113]];
   let i=roll(pos.length);if(i===lastElf)i=(i+1)%pos.length;lastElf=i;
@@ -26,7 +27,7 @@ function setupRound(g,classic){
  const pad=(x,y)=>a.pads.push({x,y,kind:'button',on:false});
  const stars=(...ps)=>a.stars=ps.map(([x,y])=>({x,y,taken:false}));
  const note=(goal,...hint)=>Object.assign(a,{goal,hint});
- const buddy=x=>{if(players.length===1)players.push(newPet({id:8,h:(players[0].h+3)%8,skin:1},x,true))};
+ const buddy=x=>{if(players.length===1)players.push(newPet({id:8,h:(players[0].h+3)%pets.length,skin:1},x,true))};
  if(n===10||n===100){
   const end=n===100;
   a.stack=361;buddy(a.stack);a.room=true;
@@ -52,8 +53,8 @@ function setupRound(g,classic){
   a.theme='night';buddy(410);g.ready=2.45;
   players.forEach((p,i)=>{p.x=[55,452,165,345,111,391,207,286][i];p.facing=p.x<256?1:-1;p.free=0});
   ledge(65,173,98);ledge(203,130,106);ledge(350,173,98);stars([111,138],[256,99],[398,138]);
-  a.it=players[roll(players.length)].id;a.chase=10;a.match=60;a.grace=.68;a.beam=null;
-  note('LASER TAG','RED IS IT! GET CLOSE AND TAP TAG.','ESCAPE FOR 10 SECONDS TO WIN A DUEL.','AFTER 60 SECONDS THE MOST FREE TIME WINS.');
+  a.it=players[roll(players.length)].id;a.chase=10;a.match=60;a.grace=.68;a.beam=null;a.charge=null;
+  note('LASER TAG','FACE A PET AND FIRE. JUMP OVER THE RED BEAM.','DODGE FOR 10 SECONDS. DASHES MEAN GET READY!','AFTER 60 SECONDS THE MOST FREE TIME WINS.');
  }
  if(n===40){
   a.theme='snow';a.ornaments=[{x:105,y:147},{x:216,y:106},{x:317,y:151}];a.lit=0;
@@ -98,6 +99,7 @@ function prepareGuess(g){
 }
 function specialRoster(g){
  let a=g.a;if(!a.special||a.complete||g.won)return;
+ if(a.buddy){buddyRoster(g);return}
  if(a.it!==undefined){for(let p of g.players)p.free??=0;
  if(!g.players.some(p=>p.id===a.it)){a.it=g.players[roll(g.players.length)].id;a.chase=10;a.grace=1}}
  if(a.room&&!g.players.some(p=>p.id===a.keeper)){a.keeper=-1;a.entry=''}
@@ -117,31 +119,64 @@ function tagTick(g){
  const a=g.a,ps=g.players;
  a.chase=Math.max(0,a.chase-dt);a.match=Math.max(0,a.match-dt);a.grace=Math.max(0,a.grace-dt);
  if(a.beam&&(a.beam.life-=dt)<=0)a.beam=null;
+ if(a.charge&&a.charge.owner!==a.it)a.charge=null;
  for(let p of ps)if(p.id!==a.it)p.free+=dt;
  if(a.chase<.0001){
   let safe=ps.filter(q=>q.id!==a.it);
   if(ps.length===2){endTag(g,safe[0]);return}
   for(let p of safe)p.points++;
-  a.it=safe[roll(safe.length)].id;a.grace=.85;a.chase=10;
+  a.it=safe[roll(safe.length)].id;a.grace=.85;a.chase=10;a.charge=null;
   effect(g,'go',256,115,'NEW TAGGER!',lemon)
  }
  if(a.match<.0001)endTag(g)
 }
+// Horizontal beam, stopped by the first pet in its path. No proximity auto-tag.
 function tagPress(g,p){
- let a=g.a;if(p.id!==a.it||a.grace>0||p.cool>0)return;
- p.cool=.32;
- const q=g.players.filter(o=>o!==p&&near(p,o,133,41)).sort((q,r)=>abs(q.x-p.x)-abs(r.x-p.x))[0];
- if(q)p.facing=Math.sign(q.x-p.x)||1;
- a.beam={x:p.x,y:p.y-14,tx:q?q.x:p.x+130*p.facing,ty:q?q.y-14:p.y-14,life:.18};
- if(q){
-  a.it=q.id;a.chase=10;a.grace=1.05;q.cool=0;
-  effect(g,'bonk',q.x,q.y-40,'TAG!',pink);effect(g,'laser',p.x,p.y)
- }else effect(g,'laser',p.x,p.y)
+ const a=g.a;if(p.id!==a.it||a.grace>0||p.cool>0)return;
+ p.cool=p.bot?2.15:.48;
+ const x=p.x,y=p.y-14,dir=p.facing;
+ let hit=null,dist=dir===1?W-x:x;
+ for(let q of g.players){
+  if(q===p||q.dead>0||y<q.y-28||y>q.y-1)continue;
+  const forward=(q.x-x)*dir;
+  if(forward>=0&&forward<=dist){hit=q;dist=forward}
+ }
+ a.beam={x,y,tx:x+dist*dir,ty:y,life:.24};a.charge=null;
+ effect(g,'laser',x,y);
+ if(hit){
+  a.it=hit.id;a.chase=10;a.grace=hit.bot?1.55:1.05;hit.cool=0;
+  effect(g,'bonk',hit.x,hit.y-40,'TAG!',pink)
+ }
 }
 function tagBot(g,p){
- let q=closest(g,p),tagger=p.id===g.a.it,d=q.x-p.x,away=p.x<40?1:p.x>472?-1:-Math.sign(d);
- let dir=tagger?Math.sign(d):away;
- return {left:dir<0,right:dir>0,use:tagger&&abs(d)<105&&sin(g.age*4)>.12,jump:p.support&&(tagger?q.y<p.y-30:abs(d)<105&&sin(g.age*4)<-.45)}
+ const a=g.a,q=closest(g,p);
+ let idle={left:false,right:false,jump:false,use:false};
+ if(!q)return idle;
+ // Only use a past observation. The pal never reads player input or extrapolates velocity.
+ if(!p.look||g.playTime>=p.look.next){
+  p.look={x:q.x,y:q.y,next:g.playTime+.47}
+ }
+ const d=p.look.x-p.x,dy=p.look.y-p.y;
+ if(a.it===p.id){
+  if(a.charge){
+   const lock=a.charge;p.facing=lock.dir;
+   lock.left-=dt;
+   if(lock.left<=0)idle.use=true;
+   return idle
+  }
+  if(!a.grace&&!p.cool&&p.support&&abs(dy)<15){
+   p.facing=Math.sign(d)||p.facing;
+   a.charge={owner:p.id,dir:p.facing,left:.82};effect(g,'red',p.x,p.y-10);
+   return idle
+  }
+  if(dy< -28&&p.support&&sin(g.age*3)>.2)idle.jump=true;
+  if(abs(d)>64){idle.left=d<0;idle.right=d>0}
+ }else if(sin(g.playTime*2.2)<.46){
+  let dir=p.x<47?1:p.x>465?-1:-Math.sign(d);
+  idle.left=dir<0;idle.right=dir>0;
+  idle.jump=!!(p.support&&abs(d)<90&&sin(g.playTime*2.8)<-.88)
+ }
+ return idle
 }
 function specialTick(g){
  let a=g.a,t=g.playTime;

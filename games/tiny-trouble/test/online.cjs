@@ -18,7 +18,7 @@ async function test(){
  }
  const clients=Array.from({length:9},(_,i)=>{
   const {run}=create({},transport);
-  run('prefs.hero='+i%8);
+  run('prefs.hero='+(6+i%8));
   return run
  });
  let [host,guest]=clients;
@@ -73,6 +73,27 @@ async function test(){
   }
   await until(()=>clients.slice(1,8).every(c=>c('game.won&&game.a.turn===8')),'guess done');
   console.log('Eight clients shared the same keypad, quick chat, random tagger, tag reset, turns and guesses.');
+  assert.equal(host('party.roster.find(p=>p.id===7).h'),13);
+  for(const index of [100,101,102,103]){
+   host('start('+index+')');
+   await until(()=>clients.slice(1,8).every(c=>c('game.level==='+index)),'Buddy Pack start');
+   if(index===102){
+    for(let i=1;i<8;i++)clients[i]('chooseAction("hide",'+i+')');
+    await until(()=>host('game.a.phase==="ready"'),'guest hiding spots');
+    host('chooseAction("ready",0)');
+   }
+   if(index===103){
+    guest('chooseAction("tile",game.players.find(p=>p.id===myID()).side*25+3)');
+    await until(()=>host('game.a.boards.some(b=>b.presses===1)'),'guest puzzle action');
+    host('for(let k=0;k<2700;k++)step(game)');
+   }
+   host('for(let k=0;k<10;k++)step(game);netStep(performance.now()+'+(20000+index*200)+',.016)');
+   await until(()=>guest('game.age>0'),'Buddy Pack frame');
+   if(index===102)assert.equal(guest('game.a.phase'),'hunt');
+   if(index===103)assert.equal(guest('game.a.swaps'),1);
+   for(const c of clients.slice(0,8))c('draw()');
+  }
+  console.log('New pets, Buddy Pack, hiding and puzzle swap OK.');
   host('leave()');
   await until(()=>clients.slice(1,8).every(c=>c('party.failed')),'host closed room');
   console.log('Host exit closed all guest sessions.');

@@ -1,6 +1,6 @@
 // Site build only. A single same-origin WebSocket carries all 2–8 players'
 // updates. The standalone build uses relay.js instead.
-const PARTY_VERSION = 'TT021';
+const PARTY_VERSION = 'TT023';
 
 function openRoomTransport(p, join, code) {
   const url = new URL('/tt-room/' + code, location.href);

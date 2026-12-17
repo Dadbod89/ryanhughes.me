@@ -4,7 +4,7 @@ const {createServer}=require('node:http'),{randomBytes}=require('node:crypto'),o
 const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'dist','index.html'));
 const sessions=new Map(),rooms=new Map(),links=new Map();
 const uid=()=>randomBytes(24).toString('hex');
-const version='TT020';
+const version='TT023';
 function respond(res,obj,code=200){
  res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))
 }
@@ -48,7 +48,7 @@ const server=createServer(async(req,res)=>{
   let b=JSON.parse(body);
   if(op==='register'){
    if(sessions.size>=160||b.version!==version)return fail('Unavailable');
-   let id=b.id||uid();if(b.id&&!/^tinytrouble-tt020-[a-z2-9]{6}$/.test(id)||rooms.has(id))return fail('Invalid room');
+   let id=b.id||uid();if(b.id&&!/^tinytrouble-tt023-[a-z2-9]{6}$/.test(id)||rooms.has(id))return fail('Invalid room');
    s={token:uid(),id,host:!!b.id,links:new Set(),time:Date.now(),events:[]};sessions.set(s.token,s);rooms.set(id,s);
    return respond(res,{id,token:s.token})
   }
@@ -74,7 +74,7 @@ module.exports=server;
 if(require.main===module){
  const lan=process.argv.includes('--lan'),port=Number(process.env.PORT)||8123;
  server.listen(port,lan?'0.0.0.0':'127.0.0.1',()=>{
- console.log('Tiny Trouble 0.2.1 - http://127.0.0.1:'+port+'/');
+ console.log('Tiny Trouble 0.2.3 - http://127.0.0.1:'+port+'/');
  if(lan)for(let entry of Object.values(os.networkInterfaces()).flat())if(entry.family==='IPv4'&&!entry.internal&&/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(entry.address))console.log('On your Wi-Fi, open http://'+entry.address+':'+port+'/ in Safari.');
  console.log('Keep this window open. Close it to stop the game server.')
  })

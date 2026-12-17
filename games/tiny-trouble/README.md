@@ -1,6 +1,15 @@
-# Tiny Trouble · Snow Day v0.2.1
+# Tiny Trouble · Snow Day v0.2.3
 
-Game design by Emma. A pixel platformer with eight pets, 100 replayable levels, hints and ten Classic replays. Play solo, share a keyboard or touch screen with a friend, or invite up to seven friends on their own devices. Turn phones sideways.
+Game design by Emma. A pixel platformer with 14 pets, 104 replayable levels, hints and ten Classic replays. Play solo, share a keyboard or touch screen with a friend, or invite up to seven friends on their own devices. Turn phones sideways.
+
+## Buddy Pack
+
+Select Solo + Pal or Two Players from Buddy Pack. Online hosts can choose Levels, then Buddy Pack.
+
+- 101 Tippy Timber. Keep the plank level for 12 seconds while the snowball rolls.
+- 102 Bullseye. One pet aims and fires. Their friend steers in flight.
+- 103 Hide & Seek. Look away while the other player hides. Start the 30-second clock when ready.
+- 104 Star Swap. Flip crosses of stars to light both boards. Switch places every 30 seconds.
 
 ## Play together
 
@@ -35,7 +44,7 @@ npm run deploy:check
 npx wrangler dev --local
 ```
 
-Open the local address at **/games/tiny-trouble/** on two clients. Check the live count, simultaneous movement, Quick Chat, room exit and rejoin. Check the existing home page, a 404 and Lights Out. After deployment, **/tt-room/health** should report **TT021**. Test one phone on cellular and the other on Wi-Fi. A successful health response alone doesn't verify the socket upgrade.
+Open the local address at **/games/tiny-trouble/** on two clients. Check the live count, simultaneous movement, Quick Chat, room exit and rejoin. Check the existing home page, a 404 and Lights Out. After deployment, **/tt-room/health** should report **TT023**. Test one phone on cellular and the other on Wi-Fi. A successful health response alone doesn't verify the socket upgrade.
 
 ### Optional game tests
 
@@ -57,6 +66,8 @@ For a separate standalone copy, `node build.mjs --standalone` writes **dist/inde
 
 ## Release history
 
+- **0.2.3** adds Buddy Pack and directional laser beams with a visible warning before the computer fires. Deploy the TT023 client and Worker together.
+- **0.2.2** adds Glitz, Peach, Bean, Mochi, Misty and Sunny.
 - **0.2.1** adds the site build, games listing, server-relayed rooms and tests. A host changing direction now leaves other players' held directions intact.
 - **0.2.0** added ten Specials including the level 10 safe, rising lava, laser tag, mystery items and a holiday elf, plus Quick Chat, bonk sounds and Classic replays.
 - **0.1.0** introduced the pets, movement, music, platform puzzles and shared play, building on Lights Out.

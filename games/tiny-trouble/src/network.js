@@ -42,7 +42,7 @@ function hostListen(p,link){
   if(link.metadata?.version!==PARTY_VERSION)return reject('DIFFERENT VERSION');
   slot=range(8).find(i=>!p.roster.some(q=>q.id===i));
   let {h,skin}=link.metadata;
-  let who={id:slot,h:validHero(h)?h:0,skin:validHero(skin,5)?skin:0};
+  let who={id:slot,h:validHero(h,pets.length)?h:0,skin:validHero(skin,5)?skin:0};
   p.conns.set(slot,link);p.roster.push(who);ready=true;
   p.status='EVERYONE HERE? PRESS PLAY!';
   inputs[slot]={left:false,right:false,jump:false,use:false,j:0,u:0};delete p.recv[slot];

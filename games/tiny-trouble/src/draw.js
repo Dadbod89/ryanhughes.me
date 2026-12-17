@@ -139,7 +139,7 @@ function renderPet(p,g){
  if(p.carry)gift(x+d*13,y-10,1.5);
  if(p.id!==a.it&&(p.talkTime>0||g.players.length>1||hidden)&&!g.players.some(q=>q!==p&&abs(q.x-x)<22&&q.y<y-16&&q.y>y-59)){
   let tag=p.talkTime>0?p.talk:hidden?'HIDDEN':p.bot?'PAL':p.id===myID()&&mode!=='duo'?'YOU':'P'+(p.id+1);
-  let col=playerCol(p.id),w=tw(tag)+7,yy=Math.max(41,y-(p.h===7||p.h===1||p.h===2||p.skin?52:44)),xx=clamp(x,w/2+1,W-w/2-1);
+  let col=playerCol(p.id),w=tw(tag)+7,yy=Math.max(41,y-(p.h===7||p.h===1||p.h===2||p.h>=8||p.skin?52:44)),xx=clamp(x,w/2+1,W-w/2-1);
   slab(xx-w/2,yy,w,12,ink);txt(tag,xx,yy+2,1,col);box(xx-1,yy+12,3,2,ink)
  }
 }
@@ -184,10 +184,11 @@ function controls(g){
   if(!a.open&&!unlocked(a)&&a.hold)hint=a.hold.on?'BLUE IS ON. TAP RED!':'ONE PAL MUST HOLD BLUE';
   if(useLabel(p,a)==='POP')hint='POP A GIFT IN A PAL’S FACE!'.replace('’',"'");
   txt(hint,256,248,1.5,white,'center',true,222);
-  txt('LEVEL '+(g.level+1)+' / 100',256,267,1,ice)
+  txt('LEVEL '+(g.level+1)+' / 104',256,267,1,ice)
  }
 }
 function displayGame(g){
+ if(g.a.buddy){buddyDisplay(g);return}
  if(g.a.ask){
   guessBoard(g);
   if(g.won)result(g);else if(overlay)dialog(g);

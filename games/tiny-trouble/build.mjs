@@ -3,7 +3,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 const standalone = process.argv.includes('--standalone');
 const scripts = [
   'base', 'audio', 'art', 'scenery', 'decor', 'special', 'actions', 'special-art',
-  'challenges', 'world', 'play', 'draw', 'network', standalone ? 'relay' : 'rooms',
+  'challenges', 'world', 'buddy', 'buddy-art', 'play', 'draw', 'network', standalone ? 'relay' : 'rooms',
   'menu', 'dialog', 'events',
 ];
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');

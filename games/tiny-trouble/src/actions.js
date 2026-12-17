@@ -8,6 +8,7 @@ function applyChoice(g,id,kind,value){
  if(!g||g.won||!Number.isInteger(value))return;
  let p=g.players.find(q=>q.id===id&&!q.bot),a=g.a;
  if(!p)return;
+ if(a.buddy&&kind!=='say'){buddyChoice(g,p,kind,value);return}
  if(kind==='say'&&validHero(value,messages.length)){
   if(g.age<(p.nextChat||0))return;
   p.nextChat=g.age+.65;p.said=value;p.until=g.age+3;
